@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import DotReason from './DotReason';
 import Barcode from './Barcode';
 import './Intro.css';
 
@@ -116,6 +117,7 @@ export default function Intro() {
               <p className="boot__tiny">Sortation control system</p>
               <p className="boot__title">Starting the line</p>
             </div>
+            <DotReason className="boot__orb" aria-hidden="true" size={56} dotSize={2.6} density={9} tilt={20} backOpacity={0.18} />
           </div>
           <div className="boot__scan">
             <Barcode value="FEH-2024-SD-100K" height={60} />

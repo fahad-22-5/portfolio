@@ -359,3 +359,4 @@
 /* The scene cuts in opaque: fading its container would flash the site underneath.
    Its pieces already enter on their own (belt, scanner, bay, HUD). */
 .intro--scene { animation: none; }
+.boot__orb { margin-left: auto; flex: none; }
