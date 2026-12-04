@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import PageLoader from './components/PageLoader';
+import DotReason from './components/DotReason';
 import reportWebVitals from './reportWebVitals';
 
 // Routing at the entry point (each page is its own lazy chunk, so a page only
@@ -46,7 +47,11 @@ else page = <BrowserRouter><OldSite /></BrowserRouter>;
 // Pages with their own intro get a plain dark hold screen instead of the
 // previous site's "Loading portfolio" splash.
 const fallback = Preview || isHome || isHammersmith
-  ? <div style={{ position: 'fixed', inset: 0, background: '#0d0d0a' }} aria-hidden="true" />
+  ? (
+    <div style={{ position: 'fixed', inset: 0, background: '#0d0d0a', display: 'grid', placeItems: 'center' }} role="status" aria-label="Loading">
+      <DotReason size={64} dotSize={2.8} density={10} tilt={20} backOpacity={0.18} aria-hidden="true" />
+    </div>
+  )
   : <PageLoader label="Loading portfolio" />;
 
 const root = ReactDOM.createRoot(document.getElementById('root'));

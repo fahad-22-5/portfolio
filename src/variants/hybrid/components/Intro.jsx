@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import DotReason from './DotReason';
+import DotReason from '../../../components/DotReason';
 import Barcode from './Barcode';
 import './Intro.css';
 

@@ -1,4 +1,4 @@
-/* Comic-panel loader — keep in sync with the inline splash in public/index.html */
+/* Night Shift loader — keep in sync with the inline splash in public/index.html */
 .page-loader {
   position: fixed;
   inset: 0;
@@ -7,67 +7,41 @@
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  background-color: #0a0a0f;
-  background-image:
-    radial-gradient(circle, rgba(220, 20, 60, 0.22) 1.2px, transparent 1.6px),
-    linear-gradient(115deg, rgba(220, 20, 60, 0.16) 0 38%, transparent 38% 62%, rgba(47, 111, 224, 0.2) 62%);
-  background-size: 9px 9px, 100% 100%;
+  background-color: #0d0d0a;
+  background-image: radial-gradient(circle, rgba(238, 235, 226, 0.07) 1px, transparent 1.4px);
+  background-size: 18px 18px;
 }
 
 .page-loader__card {
-  width: min(380px, 100%);
-  padding: 1.6rem 1.6rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(340px, 100%);
+  padding: 1.6rem 1.6rem 1.5rem;
   text-align: center;
-  background: #1a1a2e;
-  border: 3px solid #000;
-  box-shadow: -6px 6px 0 #000, inset 0 5px 0 #dc143c;
+  background: #1a1a16;
+  border: 1.5px solid #eeebe2;
+  border-radius: 6px;
+  box-shadow: 6px 6px 0 #e5372b;
 }
 
+.page-loader__orb { margin-bottom: 0.9rem; }
+
 .page-loader__tag {
-  display: inline-block;
-  padding: 0.12rem 0.55rem;
-  font-family: 'Bebas Neue', 'Arial Narrow', sans-serif;
-  font-size: 0.9rem;
-  letter-spacing: 1.5px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #000;
-  background: #ffd700;
-  border: 2px solid #000;
-  transform: rotate(-1.5deg);
+  color: #ff5b4f;
 }
 
 .page-loader__title {
-  margin: 0.8rem 0 1rem;
-  font-family: 'Bebas Neue', 'Arial Narrow', sans-serif;
-  font-size: clamp(1.8rem, 6vw, 2.6rem);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: #f5f5f5;
-  text-shadow: 3px 3px 0 #dc143c, 5px 5px 0 #000;
-}
-
-.page-loader__bar {
-  height: 14px;
-  overflow: hidden;
-  background: #0f172a;
-  border: 2px solid #000;
-  box-shadow: -2px 2px 0 #000;
-}
-
-.page-loader__fill {
-  width: 100%;
-  height: 100%;
-  background: repeating-linear-gradient(-45deg, #dc143c 0 10px, #ffd700 10px 20px);
-  background-size: 28.28px 100%;
-  animation: page-loader-stripes 0.6s linear infinite;
-}
-
-@keyframes page-loader-stripes {
-  to { background-position: 28.28px 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .page-loader__fill { animation: none; }
+  margin: 0.45rem 0 0;
+  font-family: 'Archivo', 'Arial Narrow', sans-serif;
+  font-size: clamp(1.4rem, 5vw, 1.9rem);
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #eeebe2;
 }

@@ -1,3 +1,4 @@
+import DotReason from './DotReason';
 import React, { useRef, useEffect, useCallback, useState } from 'react';
 import * as THREE from 'three';
 import './Warehouse.css';
@@ -6551,10 +6552,9 @@ export default function Warehouse() {
       {isLoaderMounted && (
         <div className={`warehouse-loader ${!isLoading ? 'warehouse-loader--fade-out' : ''}`}>
           <div className="warehouse-loader__card">
-            {/* Animated Forklift Emblem */}
+            {/* Dot-orb loader, Night Shift red */}
             <div className="warehouse-loader__emblem-container">
-              <div className="warehouse-loader__radar-ring" />
-              <div className="warehouse-loader__emblem-icon">🚜</div>
+              <DotReason aria-hidden="true" size={76} dotSize={3.2} density={11} tilt={20} backOpacity={0.18} />
             </div>
 
             {/* Header branding */}
