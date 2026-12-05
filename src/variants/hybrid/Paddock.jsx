@@ -4,13 +4,10 @@ import './index.css';
 import './paddock.css';
 import loadFonts from '../loadFonts';
 import SectionHead from './components/SectionHead';
-import PadMock from './components/PadMock';
+import PadShot from './components/PadShot';
 import useReveal from './useReveal';
 import { profile } from './data';
-import {
-  paddock, paddockWidgets, paddockSteps, paddockUx, paddockConsole,
-  paddockGestures, paddockSecurity, paddockArch,
-} from './paddockData';
+import { paddock, paddockShowcase, paddockPerks, paddockSteps, paddockPrivacy } from './paddockData';
 
 loadFonts('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
 
@@ -50,7 +47,7 @@ export default function Paddock() {
 
   return (
     <div className="pd" ref={ref}>
-      <a className="skip-link" href="#features">Skip to content</a>
+      <a className="skip-link" href="#tour">Skip to content</a>
       <header className="pd-top">
         <div className="container pd-top__inner">
           <a href="/#projects" className="pd-top__back">
@@ -66,61 +63,69 @@ export default function Paddock() {
 
       <main>
         <section className="pd-hero">
-          <div className="container pd-hero__inner">
+          <div className="container">
             <div className="pd-hero__copy reveal">
-              <p className="eyebrow"><span className="dot dot--live" aria-hidden="true" /> Side build · Windows + iPad</p>
+              <p className="eyebrow"><span className="dot dot--live" aria-hidden="true" /> For Windows PCs · on iPad and other tablets</p>
               <h1 className="pd-hero__title">{paddock.name}</h1>
               <p className="pd-hero__tagline">{paddock.tagline}</p>
               <p className="pd-hero__lede">{paddock.lede}</p>
               <div className="pd-hero__cta">
                 <a href={paddock.repo} className="btn btn--primary" target="_blank" rel="noreferrer" onClick={toRepo('hero')}>
-                  <GitHub /> View the source
+                  <GitHub /> Get it on GitHub
                 </a>
-                <a href="#how" className="btn btn--ghost">How it works</a>
+                <a href="#tour" className="btn btn--ghost">Take the tour</a>
               </div>
             </div>
-            <div className="pd-hero__device reveal">
-              <PadMock />
-              <p className="pd-hero__caption mono">Drawn mock of the dock · Home page</p>
-            </div>
-          </div>
-          <div className="container">
-            <dl className="tally pd-specs reveal">
-              {paddock.specs.map((s) => (
-                <div className="tally__cell" key={s.label}>
-                  <dt className="sr-only">{s.label}</dt>
-                  <dd>
-                    <span className="tally__value">{s.value}</span>
-                    <span className="tally__label">{s.label}</span>
-                  </dd>
+            <PadShot className="pd-hero__shot reveal" src={paddock.shots.home.src} alt={paddock.shots.home.alt} eager />
+            <dl className="pd-highlights reveal">
+              {paddock.highlights.map((h) => (
+                <div key={h.label}>
+                  <dt className="pd-highlights__value">{h.value}</dt>
+                  <dd className="pd-highlights__label">{h.label}</dd>
                 </div>
               ))}
             </dl>
           </div>
         </section>
 
-        <section className="section section--alt" id="features">
+        <section className="section section--alt pd-tour" id="tour">
           <div className="container">
-            <SectionHead index="01" label="On the dock" title="Ten widgets, one tap away.">
-              Every tile talks to the PC over a WebSocket and only streams data while it is on screen.
-            </SectionHead>
-            <ul className="pd-widgets">
-              {paddockWidgets.map((w, i) => (
-                <li className="pd-widget card reveal" key={w.code} style={{ '--i': i }}>
-                  <span className="pd-widget__code mono">{w.code}</span>
-                  <h3 className="pd-widget__title">{w.title}</h3>
-                  <p className="pd-widget__desc">{w.desc}</p>
+            <SectionHead index="01" label="The tour" title="One dock, five pages." />
+            <div className="pd-tour__list">
+              {paddockShowcase.map((s, i) => (
+                <article className={`pd-feature ${i % 2 ? 'pd-feature--flip' : ''}`} key={s.id} id={s.id}>
+                  <div className="pd-feature__copy reveal">
+                    <p className="pd-feature__kicker mono"><span>{String(i + 1).padStart(2, '0')}</span> {s.kicker}</p>
+                    <h3 className="pd-feature__title">{s.title}</h3>
+                    <p className="pd-feature__text">{s.text}</p>
+                    <ul className="pd-feature__points">
+                      {s.points.map((p) => <li key={p}>{p}</li>)}
+                    </ul>
+                  </div>
+                  <PadShot className="pd-feature__shot reveal" src={s.img} alt={s.alt} />
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="section" id="yours">
+          <div className="container">
+            <SectionHead index="02" label="Make it yours" title="Set it up the way you work." />
+            <ul className="pd-perks">
+              {paddockPerks.map((p, i) => (
+                <li className="pd-perk card reveal" key={p.title} style={{ '--i': i }}>
+                  <h3>{p.title}</h3>
+                  <p>{p.desc}</p>
                 </li>
               ))}
             </ul>
           </div>
         </section>
 
-        <section className="section" id="how">
+        <section className="section section--alt" id="setup">
           <div className="container">
-            <SectionHead index="02" label="Setup" title="From PC to dock in four steps.">
-              No Xcode and no App Store: it is a web app that the tablet installs from the PC itself.
-            </SectionHead>
+            <SectionHead index="03" label="Getting started" title="Docked in three steps." />
             <ol className="pd-steps">
               {paddockSteps.map((s, i) => (
                 <li className="pd-step reveal" key={s.title}>
@@ -133,80 +138,18 @@ export default function Paddock() {
           </div>
         </section>
 
-        <section className="section section--alt" id="use">
-          <div className="container pd-split">
-            <div>
-              <SectionHead index="03" label="Using it" title="Feels like an app." />
-              <ul className="pd-list">
-                {paddockUx.map((u) => (
-                  <li className="reveal" key={u.title}><strong>{u.title}</strong><span>{u.desc}</span></li>
-                ))}
-              </ul>
+        <section className="section" id="privacy">
+          <div className="container pd-privacy">
+            <div className="reveal">
+              <SectionHead index="04" label="Private by design" title="Your desk, your network." />
             </div>
-            <div className="pd-gestures reveal">
-              <p className="pd-gestures__head mono">Touchpad mode · gestures</p>
-              <table>
-                <tbody>
-                  {paddockGestures.map(([g, a]) => (
-                    <tr key={g}><th scope="row">{g}</th><td>{a}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <section className="section" id="console">
-          <div className="container">
-            <SectionHead index="04" label="On the PC" title="A console to run it all.">
-              A management page in the PC's browser, opened from the tray icon. Changes save to config.json and reach the tablet instantly.
-            </SectionHead>
-            <div className="pd-console reveal">
-              <div className="pd-console__bar mono">
-                <span /><span /><span />
-                <em>127.0.0.1 · PadDock console</em>
-              </div>
-              <ul>
-                {paddockConsole.map((c) => (
-                  <li key={c.title}><strong>{c.title}</strong><span>{c.desc}</span></li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        <section className="section section--alt" id="security">
-          <div className="container">
-            <SectionHead index="05" label="Security model" title="It controls your PC, so it's locked down.">
-              Anything that can type and launch programs on a PC has to be careful about who it listens to.
-            </SectionHead>
-            <ul className="pd-sec">
-              {paddockSecurity.map((s, i) => (
-                <li className="pd-sec__item reveal" key={s.title}>
-                  <span className="pd-sec__n mono">S-{String(i + 1).padStart(2, '0')}</span>
-                  <h3>{s.title}</h3>
-                  <p>{s.desc}</p>
+            <ul className="pd-privacy__list">
+              {paddockPrivacy.map((p) => (
+                <li className="reveal" key={p.title}>
+                  <h3>{p.title}</h3>
+                  <p>{p.desc}</p>
                 </li>
               ))}
-            </ul>
-          </div>
-        </section>
-
-        <section className="section" id="arch">
-          <div className="container">
-            <SectionHead index="06" label="Under the hood" title="How it's built.">
-              Each feature is one server module and one widget file, so adding a tile means writing two small files.
-            </SectionHead>
-            <div className="pd-arch">
-              {paddockArch.map((a) => (
-                <div className="pd-arch__col card reveal" key={a.title}>
-                  <p className="pd-arch__title mono">{a.title}</p>
-                  <ul>{a.lines.map((l) => <li key={l}>{l}</li>)}</ul>
-                </div>
-              ))}
-            </div>
-            <ul className="chips pd-stack reveal">
-              {paddock.stack.map((s) => <li className="chip" key={s}>{s}</li>)}
             </ul>
           </div>
         </section>
@@ -215,14 +158,15 @@ export default function Paddock() {
           <div className="container">
             <div className="pd-end__card reveal">
               <div>
-                <p className="pd-end__kicker mono">End of build notes</p>
-                <h2 className="pd-end__title">Want the code, or someone who builds like this?</h2>
+                <p className="pd-end__kicker mono">Source on GitHub</p>
+                <h2 className="pd-end__title">Put your iPad to work.</h2>
+                <p className="pd-end__note">Vibe-coded by {profile.name.split(' ')[0]} with Claude.</p>
               </div>
               <div className="pd-end__cta">
                 <a href={paddock.repo} className="btn btn--primary" target="_blank" rel="noreferrer" onClick={toRepo('end')}>
-                  <GitHub /> Read the source
+                  <GitHub /> Get it on GitHub
                 </a>
-                <a href="/#contact" className="btn btn--ghost">Get in touch <Arrow /></a>
+                <a href="/#contact" className="btn btn--ghost">Talk to me <Arrow /></a>
               </div>
             </div>
           </div>

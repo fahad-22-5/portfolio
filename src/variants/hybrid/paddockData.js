@@ -1,80 +1,91 @@
-// PadDock: content for the homepage project card and the /paddock page.
-// Source of truth is the project's README (github.com/fahad-22-5/paddock).
+// PadDock: content for the homepage project card and the /paddock product page.
+// Screenshots in public/images/paddock are the real PadDock app rendered with demo data.
 
 export const paddock = {
   name: 'PadDock',
   repo: 'https://github.com/fahad-22-5/paddock',
-  tagline: 'Turn an iPad into a touch dock for your Windows PC.',
+  tagline: 'Your PC’s control panel, on your iPad.',
   short:
-    'A small Python server on the PC and a full-screen web app on the tablet: live system stats, media and volume, app launchers, macros, a clipboard bridge and a touchpad, all over your own Wi-Fi. No Xcode, no App Store.',
+    'Turns the iPad on my desk into a touch dock for my Windows PC: live stats, music and volume, one-tap shortcuts, notes and a touchpad. It runs over my own Wi-Fi, with no App Store app.',
   lede:
-    "PadDock runs a small Python server on a Windows PC. The tablet opens it in Safari and adds it to the Home Screen, where it runs full screen like a native app. It's paired with a 6-digit code, served over a private HTTPS certificate the PC issues itself, and never leaves the local network.",
-  stack: ['Python', 'FastAPI', 'Uvicorn', 'WebSockets', 'PWA', 'Vanilla JS', 'Windows APIs', 'PyInstaller'],
-  specs: [
-    { value: '10', label: 'Widgets on the dock' },
-    { value: '0', label: 'App Store apps needed' },
-    { value: 'LAN', label: 'Only · paired by code' },
-    { value: '256-bit', label: 'Device tokens' },
+    'PadDock turns the tablet on your desk into a touch screen for your Windows PC. Check how your PC is doing, control your music, launch apps and fire shortcuts with a tap, without ever reaching for the keyboard.',
+  stack: ['Python', 'FastAPI', 'WebSockets', 'PWA', 'Vanilla JS', 'Windows APIs'],
+  shots: {
+    home: { src: '/images/paddock/home.jpg', alt: 'PadDock home page: a big clock with weather, the song playing in Spotify, and live CPU, memory, GPU and network graphs.' },
+  },
+  highlights: [
+    { value: '1 tap', label: 'To mute a call, lock the PC or paste your signature' },
+    { value: '0', label: 'App Store apps to install' },
+    { value: '10', label: 'Widgets to mix and match' },
   ],
 };
 
-export const paddockWidgets = [
-  { code: 'SYS', title: 'System monitor', desc: 'Live CPU, RAM, NVIDIA GPU load and temperature, disks and network, with sparklines.' },
-  { code: 'MED', title: 'Now playing', desc: 'Play, pause and skip for any app that reports to Windows: Spotify, browsers, Media Player. Sharp album art.' },
-  { code: 'VOL', title: 'Volume mixer', desc: 'Master volume plus per-app sliders, straight from Windows Core Audio.' },
-  { code: 'APP', title: 'App launcher', desc: 'Tiles for programs, folders, links and Start-menu apps, with their real icons.' },
-  { code: 'KEY', title: 'Macros & snippets', desc: 'Keyboard shortcuts, text snippets and multi-step macros, fired with one tap.' },
-  { code: 'CLP', title: 'Clipboard bridge', desc: 'Send text from the tablet to the PC clipboard, and pull the PC clipboard back.' },
-  { code: 'CLK', title: 'Clock & weather', desc: 'A big clock with local weather from Open-Meteo, in your units.' },
-  { code: 'NTE', title: 'Quick notes', desc: 'Jot something down on the tablet; it is saved on the PC.' },
-  { code: 'PWR', title: 'Power actions', desc: 'Lock, sleep, restart or shut down the PC from the dock, with a window to cancel.' },
-  { code: 'PAD', title: 'Touchpad', desc: 'Use the tablet as a trackpad and keyboard for the PC, with scroll momentum and drag.' },
+// Alternating screenshot + copy sections.
+export const paddockShowcase = [
+  {
+    id: 'glance',
+    kicker: 'Home',
+    title: 'Everything at a glance.',
+    text: 'A big clock with the weather, whatever is playing, and how hard your PC is working, all on one screen that stays on beside your monitor.',
+    points: ['Clock and 4-day forecast', 'Now playing with album art', 'Live CPU, memory, GPU and network'],
+    img: '/images/paddock/home.jpg',
+    alt: 'PadDock home page with clock, weather, now playing and live system graphs.',
+  },
+  {
+    id: 'media',
+    kicker: 'Media',
+    title: 'Music and volume, under your thumb.',
+    text: 'Play, pause and skip in Spotify, YouTube in the browser or any other player. Turn the whole PC down, or just the one app that is too loud.',
+    points: ['Works with any app that plays media', 'Volume for each app on its own', 'Mute a noisy app with one tap'],
+    img: '/images/paddock/media.jpg',
+    alt: 'PadDock media page: a large now-playing card next to a volume mixer with sliders for Spotify, Chrome, Discord and Teams.',
+  },
+  {
+    id: 'shortcuts',
+    kicker: 'Shortcuts',
+    title: 'One tap does the boring stuff.',
+    text: 'Turn the shortcuts you use every day into buttons: mute your call, take a screenshot, show the desktop, paste your signature. Text you copy flows between the tablet and the PC.',
+    points: ['Buttons for apps, websites and folders', 'Keyboard shortcuts and typed text', 'A shared clipboard with the PC'],
+    img: '/images/paddock/shortcuts.jpg',
+    alt: 'PadDock shortcuts page: buttons for Mute Teams, Screenshot, Show desktop, Emoji, Copy, Paste and Lock PC, with a clipboard panel.',
+  },
+  {
+    id: 'desk',
+    kicker: 'Desk',
+    title: 'A notepad and a power button.',
+    text: 'Jot down a to-do list that is saved on your PC, and lock, sleep, restart or shut it down from across the room. Restart and shut down give you a moment to cancel.',
+    points: ['Notes that sync to the PC', 'Lock, sleep, restart, shut down', 'Send text straight to the PC'],
+    img: '/images/paddock/desk.jpg',
+    alt: 'PadDock desk page: a notes panel with a to-do list, power buttons and a clipboard panel.',
+  },
+  {
+    id: 'touchpad',
+    kicker: 'Touchpad',
+    title: 'And when you need a mouse.',
+    text: 'The whole screen becomes a trackpad for the PC: tap to click, two fingers to scroll, double-tap and drag to move windows, plus a keyboard for typing.',
+    points: ['Tap, right-click, scroll and drag', 'Adjustable pointer speed', 'Type on the PC from the tablet'],
+    img: '/images/paddock/touchpad.jpg',
+    alt: 'PadDock touchpad page: a large touch area with Left, Right, speed and keyboard controls.',
+  },
+];
+
+export const paddockPerks = [
+  { title: 'Swipe between pages', desc: 'Home, Media, Shortcuts, Desk: as many pages as you like.' },
+  { title: 'Arrange it your way', desc: 'Drag tiles around, resize them and add new ones in edit mode.' },
+  { title: 'Your colour', desc: 'Pick an accent colour and the whole dock follows.' },
+  { title: 'Full screen', desc: 'Hide everything but your tiles, like a real control panel.' },
+  { title: 'Stays awake', desc: 'The screen stays on while the dock is open.' },
+  { title: 'Reconnects by itself', desc: 'PC asleep or Wi-Fi dropped? It picks up again on its own.' },
 ];
 
 export const paddockSteps = [
-  { title: 'Run it on the PC', desc: 'Install PadDock-Setup.exe (no Python needed) or run it from source. It lives in the tray and shows an address, a QR code and a 6-digit pairing code.' },
-  { title: 'Trust the certificate, once', desc: 'Scan the QR code. A plain-HTTP setup page hands the tablet a private certificate authority made on your PC, so keep-screen-on, offline start and the clipboard work over HTTPS.' },
-  { title: 'Add it to the Home Screen', desc: 'Open https://paddock.local:8765 and add it to the Home Screen. It launches full screen, like an app, and finds the PC by name even when its IP changes.' },
-  { title: 'Pair and dock', desc: 'Enter the 6-digit code. The tablet gets its own token, and the dock comes alive over a WebSocket.' },
+  { title: 'Install it on your PC', desc: 'Run the installer. PadDock sits quietly in the tray and shows a QR code.' },
+  { title: 'Scan the code on your iPad', desc: 'Open the camera, scan, and add PadDock to your Home Screen. It opens full screen, like an app.' },
+  { title: 'Enter the 6-digit code', desc: 'Type the code shown on your PC, and your dock is live.' },
 ];
 
-export const paddockUx = [
-  { title: 'Swipe between pages', desc: 'Pages of tiles you swipe through, with a tab bar of page names.' },
-  { title: 'Edit mode', desc: 'Drag to reorder, resize tiles, move them between pages, add widgets and shortcuts. Saved to the PC.' },
-  { title: 'Full screen', desc: 'Hides the tab bar and browser chrome; a handle with page dots brings it back.' },
-  { title: 'Accent colour', desc: 'Pick an accent colour; it follows through every widget.' },
-  { title: 'Reconnects by itself', desc: 'If the PC sleeps or the Wi-Fi drops, a banner shows and PadDock keeps reconnecting.' },
-  { title: 'Fits any window', desc: 'Built for an iPad in landscape with 56-point touch targets; adapts to portrait, Split View and Stage Manager.' },
-];
-
-export const paddockConsole = [
-  { title: 'Overview', desc: 'Status, uptime, connected devices, the pairing code with a QR code, and one-click restart.' },
-  { title: 'Shortcuts', desc: 'Add installed apps, folders and files; record keyboard shortcuts; build snippets and multi-step macros; test them on the PC.' },
-  { title: 'Pages', desc: 'A scaled-down dock preview: drag tiles to reorder, resize them and move them between pages.' },
-  { title: 'Devices', desc: 'Every paired tablet, which are online, revoking access and issuing a new code.' },
-  { title: 'Settings', desc: 'Accent, weather, album art, start at login, ports, listen address and HTTPS, with save and restart.' },
-];
-
-export const paddockGestures = [
-  ['One finger', 'Move the pointer'],
-  ['Tap', 'Left click'],
-  ['Two-finger tap', 'Right click'],
-  ['Two-finger drag', 'Scroll, with momentum'],
-  ['Double-tap and drag', 'Drag: select text, move windows'],
-  ['Keyboard button', 'Type on the PC from the tablet'],
-];
-
-export const paddockSecurity = [
-  { title: 'LAN only', desc: 'Binds to the LAN address and loopback, and refuses anything that is not from a private range.' },
-  { title: 'Paired by code', desc: 'A 6-digit code, rate-limited to 5 tries a minute, that rotates after every pairing.' },
-  { title: 'Token on every request', desc: 'Each tablet gets a random 256-bit token; the PC keeps only its hash. HTTP calls and every WebSocket message carry it.' },
-  { title: 'No arbitrary commands', desc: 'The tablet only ever sends an action id. Programs and shell commands run only if they are defined on the PC.' },
-  { title: 'Console locked to the PC', desc: 'The management console answers 127.0.0.1 only, blocks DNS rebinding and cross-site requests, and needs a secret key.' },
-  { title: 'Outside calls are optional', desc: 'Weather (Open-Meteo) and album art (iTunes Search) are the only outside services, and both can be turned off.' },
-];
-
-export const paddockArch = [
-  { title: 'Server', lines: ['Python · FastAPI + Uvicorn', 'HTTP + WebSocket hub with topics', 'One module per feature', 'Local CA, mDNS name, tray icon'] },
-  { title: 'Tablet app', lines: ['Plain ES modules, no build step', 'Service worker + web manifest', 'One file per widget, a registry', 'Wake lock, reconnect, edit mode'] },
-  { title: 'Windows', lines: ['Core Audio for volume', 'System Media Transport Controls', 'Synthetic keys and pointer', 'PyInstaller app + installer'] },
+export const paddockPrivacy = [
+  { title: 'Stays on your Wi-Fi', desc: 'Your tablet talks straight to your PC. Nothing goes through the cloud.' },
+  { title: 'Only devices you pair', desc: 'A device needs the code shown on your PC, and you can remove it any time.' },
+  { title: 'Only what you set up', desc: 'The tablet can only run the shortcuts you created. It can never run anything else on your PC.' },
 ];
