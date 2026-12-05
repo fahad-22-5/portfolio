@@ -9,6 +9,8 @@ export const profile = {
   email: 'eqbalfahad@gmail.com',
   linkedin: 'https://www.linkedin.com/in/fahadeqbalhashmi',
   linkedinHandle: 'fahadeqbalhashmi',
+  github: 'https://github.com/fahad-22-5',
+  githubHandle: 'fahad-22-5',
 };
 
 export const stats = [

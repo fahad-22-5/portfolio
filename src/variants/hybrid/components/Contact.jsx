@@ -61,6 +61,12 @@ export default function Contact() {
                 {profile.linkedinHandle} ↗
               </a>
             </li>
+            <li style={{ '--n': 2 }}>
+              <a href={profile.github} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent('github_profile_clicked', { source: 'contact' })}>
+                <span className="contact__k">GitHub</span>
+                {profile.githubHandle} ↗
+              </a>
+            </li>
           </ul>
         </div>
 
