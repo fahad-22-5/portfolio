@@ -65,7 +65,7 @@ export default function Paddock() {
         <section className="pd-hero">
           <div className="container">
             <div className="pd-hero__copy reveal">
-              <p className="eyebrow"><span className="dot dot--live" aria-hidden="true" /> For Windows PCs · on iPad and other tablets</p>
+              <p className="eyebrow"><span className="dot dot--live" aria-hidden="true" /> For Windows PCs · made for tablets, works in any browser</p>
               <h1 className="pd-hero__title">{paddock.name}</h1>
               <p className="pd-hero__tagline">{paddock.tagline}</p>
               <p className="pd-hero__lede">{paddock.lede}</p>
@@ -159,7 +159,7 @@ export default function Paddock() {
             <div className="pd-end__card reveal">
               <div>
                 <p className="pd-end__kicker mono">Source on GitHub</p>
-                <h2 className="pd-end__title">Put your iPad to work.</h2>
+                <h2 className="pd-end__title">Put that spare tablet to work.</h2>
                 <p className="pd-end__note">Vibe-coded by {profile.name.split(' ')[0]} with Claude.</p>
               </div>
               <div className="pd-end__cta">

@@ -24,7 +24,7 @@ export default function Projects() {
             <p className="project__eyebrow">
               <span className="project__badge">Project 01</span>
               <span className="project__vibe">Vibe-coded with Claude</span>
-              <span>Windows · iPad</span>
+              <span>Windows · any browser</span>
             </p>
             <h3 className="project__title">{paddock.name}</h3>
             <p className="project__tagline">{paddock.tagline}</p>

@@ -4,18 +4,18 @@
 export const paddock = {
   name: 'PadDock',
   repo: 'https://github.com/fahad-22-5/paddock',
-  tagline: 'Your PC’s control panel, on your iPad.',
+  tagline: 'Your PC’s control panel, on your tablet.',
   short:
-    'Turns the iPad on my desk into a touch dock for my Windows PC: live stats, music and volume, one-tap shortcuts, notes and a touchpad. It runs over my own Wi-Fi, with no App Store app.',
+    'Turns a tablet into a touch dock for my Windows PC: live stats, music and volume, one-tap shortcuts, notes and a touchpad. Made for the tablet on my desk, it works on any device with a browser, with no app to install.',
   lede:
-    'PadDock turns the tablet on your desk into a touch screen for your Windows PC. Check how your PC is doing, control your music, launch apps and fire shortcuts with a tap, without ever reaching for the keyboard.',
+    'PadDock turns the tablet on your desk into a touch screen for your Windows PC. Check how your PC is doing, control your music, launch apps and fire shortcuts with a tap, without ever reaching for the keyboard. It’s made for a tablet beside your monitor, but it works on any device with a browser: phone, laptop or another PC.',
   stack: ['Python', 'FastAPI', 'WebSockets', 'PWA', 'Vanilla JS', 'Windows APIs'],
   shots: {
     home: { src: '/images/paddock/home.jpg', alt: 'PadDock home page: a big clock with weather, the song playing in Spotify, and live CPU, memory, GPU and network graphs.' },
   },
   highlights: [
     { value: '1 tap', label: 'To mute a call, lock the PC or paste your signature' },
-    { value: '0', label: 'App Store apps to install' },
+    { value: 'Any', label: 'Device with a browser: tablet, phone or laptop' },
     { value: '10', label: 'Widgets to mix and match' },
   ],
 };
@@ -44,7 +44,7 @@ export const paddockShowcase = [
     id: 'shortcuts',
     kicker: 'Shortcuts',
     title: 'One tap does the boring stuff.',
-    text: 'Turn the shortcuts you use every day into buttons: mute your call, take a screenshot, show the desktop, paste your signature. Text you copy flows between the tablet and the PC.',
+    text: 'Turn the shortcuts you use every day into buttons: mute your call, take a screenshot, show the desktop, paste your signature. Text you copy flows between your device and the PC.',
     points: ['Buttons for apps, websites and folders', 'Keyboard shortcuts and typed text', 'A shared clipboard with the PC'],
     img: '/images/paddock/shortcuts.jpg',
     alt: 'PadDock shortcuts page: buttons for Mute Teams, Screenshot, Show desktop, Emoji, Copy, Paste and Lock PC, with a clipboard panel.',
@@ -63,7 +63,7 @@ export const paddockShowcase = [
     kicker: 'Touchpad',
     title: 'And when you need a mouse.',
     text: 'The whole screen becomes a trackpad for the PC: tap to click, two fingers to scroll, double-tap and drag to move windows, plus a keyboard for typing.',
-    points: ['Tap, right-click, scroll and drag', 'Adjustable pointer speed', 'Type on the PC from the tablet'],
+    points: ['Tap, right-click, scroll and drag', 'Adjustable pointer speed', 'Type on the PC from your device'],
     img: '/images/paddock/touchpad.jpg',
     alt: 'PadDock touchpad page: a large touch area with Left, Right, speed and keyboard controls.',
   },
@@ -80,12 +80,12 @@ export const paddockPerks = [
 
 export const paddockSteps = [
   { title: 'Install it on your PC', desc: 'Run the installer. PadDock sits quietly in the tray and shows a QR code.' },
-  { title: 'Scan the code on your iPad', desc: 'Open the camera, scan, and add PadDock to your Home Screen. It opens full screen, like an app.' },
+  { title: 'Scan the code on your device', desc: 'Scan the QR code with your tablet, phone or laptop. Add PadDock to the Home Screen and it opens full screen, like an app.' },
   { title: 'Enter the 6-digit code', desc: 'Type the code shown on your PC, and your dock is live.' },
 ];
 
 export const paddockPrivacy = [
-  { title: 'Stays on your Wi-Fi', desc: 'Your tablet talks straight to your PC. Nothing goes through the cloud.' },
+  { title: 'Stays on your Wi-Fi', desc: 'Your device talks straight to your PC. Nothing goes through the cloud.' },
   { title: 'Only devices you pair', desc: 'A device needs the code shown on your PC, and you can remove it any time.' },
-  { title: 'Only what you set up', desc: 'The tablet can only run the shortcuts you created. It can never run anything else on your PC.' },
+  { title: 'Only what you set up', desc: 'Paired devices can only run the shortcuts you created. It can never run anything else on your PC.' },
 ];
