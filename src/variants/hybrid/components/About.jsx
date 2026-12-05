@@ -9,7 +9,7 @@ export default function About() {
   return (
     <section className="section section--alt" id="about" ref={ref}>
       <div className="container">
-        <SectionHead index="04" label="The person behind the packets" title="Hi, I'm Fahad." />
+        <SectionHead index="05" label="The person behind the packets" title="Hi, I'm Fahad." />
 
         <div className="about">
           <figure className="about__portrait idcard reveal" aria-label="Staff badge">

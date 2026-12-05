@@ -9,12 +9,14 @@ import reportWebVitals from './reportWebVitals';
 // loads its own global CSS):
 //   /                 -> the current design (variants/hybrid)
 //   /old-portfolio/*  -> the previous site, with its routes under that prefix
+//   /paddock          -> the PadDock project page (variants/hybrid/Paddock)
 //   /warehouse        -> the 3D warehouse game (served by the previous site's router)
 //   /preview/*        -> unlisted design previews (noindex)
 //   /hammersmith      -> unlisted: the Hammersmith cat's-eye tour, a static page in public/hammersmith/
 //                        (Vercel rewrites /hammersmith to it; this redirect covers the dev server)
 const Home = lazy(() => import('./variants/hybrid/App'));
 const OldSite = lazy(() => import('./App'));
+const PaddockPage = lazy(() => import('./variants/hybrid/Paddock'));
 
 const PREVIEWS = {
   '/preview/manifest-730665': lazy(() => import('./variants/manifest/App')),
@@ -26,6 +28,7 @@ const OLD_BASE = '/old-portfolio';
 const path = window.location.pathname.replace(/\/+$/, '');
 const Preview = PREVIEWS[path];
 const isHome = path === '';
+const isPaddock = path === '/paddock';
 const isOld = path === OLD_BASE || path.startsWith(`${OLD_BASE}/`);
 const isHammersmith = path === '/hammersmith';
 if (isHammersmith) window.location.replace(`/hammersmith/${window.location.search}`);
@@ -41,6 +44,7 @@ let page;
 if (isHammersmith) page = null;
 else if (Preview) page = <Preview />;
 else if (isHome) page = <Home />;
+else if (isPaddock) page = <PaddockPage />;
 else if (isOld) page = <BrowserRouter basename={OLD_BASE}><OldSite /></BrowserRouter>;
 else page = <BrowserRouter><OldSite /></BrowserRouter>;
 
@@ -52,7 +56,7 @@ const fallback = Preview || isHome || isHammersmith
       <DotReason size={64} dotSize={2.8} density={10} tilt={20} backOpacity={0.18} aria-hidden="true" />
     </div>
   )
-  : <PageLoader label="Loading portfolio" />;
+  : <PageLoader label={isPaddock ? 'Loading PadDock' : 'Loading portfolio'} />;
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(

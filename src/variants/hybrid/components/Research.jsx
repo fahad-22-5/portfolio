@@ -54,7 +54,7 @@ export default function Research() {
   return (
     <section className="section" id="research" ref={ref}>
       <div className="container">
-        <SectionHead index="03" label="Research" title="Published, peer-reviewed.">
+        <SectionHead index="04" label="Research" title="Published, peer-reviewed.">
           Alongside the warehouse work I've trained models — one to read sign language, one to support
           mental health.
         </SectionHead>
