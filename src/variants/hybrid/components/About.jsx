@@ -78,9 +78,9 @@ export default function About() {
           <h3 className="sub reveal">Off shift</h3>
           <div className="offshift__grid">
             {offShift.map((f, i) => (
-              <article className="offshift__card reveal" key={f.title}>
+              <article className="offshift__card card reveal" key={f.title} style={{ '--i': i }}>
                 <span className="offshift__n">{String(i + 1).padStart(2, '0')}</span>
-                <h4>{f.title}</h4>
+                <h4 className="card__title">{f.title}</h4>
                 <p>{f.desc}</p>
               </article>
             ))}

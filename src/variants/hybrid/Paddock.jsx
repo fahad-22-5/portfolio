@@ -5,17 +5,12 @@ import './paddock.css';
 import loadFonts from '../loadFonts';
 import SectionHead from './components/SectionHead';
 import PadShot from './components/PadShot';
+import Arrow from './components/Arrow';
 import useReveal from './useReveal';
 import { profile } from './data';
 import { paddock, paddockShowcase, paddockPerks, paddockSteps, paddockPrivacy } from './paddockData';
 
 loadFonts('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
-
-const Arrow = ({ back }) => (
-  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style={back ? { transform: 'scaleX(-1)' } : undefined}>
-    <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.5" />
-  </svg>
-);
 
 const GitHub = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -55,9 +50,14 @@ export default function Paddock() {
             <span className="pd-top__name">{profile.name}</span>
             <span className="pd-top__crumb mono">/ Side builds / {paddock.name}</span>
           </a>
-          <a href={paddock.repo} className="btn btn--ghost pd-top__gh" target="_blank" rel="noreferrer" onClick={toRepo('top')}>
-            <GitHub /> <span>GitHub</span>
-          </a>
+          <div className="pd-top__actions">
+            <a href="/#projects" className="btn btn--primary btn--sm" aria-label="Back to portfolio">
+              <Arrow back /> <span className="pd-top__long">Back to portfolio</span><span className="pd-top__short">Portfolio</span>
+            </a>
+            <a href={paddock.repo} className="btn btn--ghost btn--sm pd-top__gh" aria-label="PadDock on GitHub" target="_blank" rel="noreferrer" onClick={toRepo('top')}>
+              <GitHub /> <span>GitHub</span>
+            </a>
+          </div>
         </div>
       </header>
 
@@ -95,9 +95,9 @@ export default function Paddock() {
               {paddockShowcase.map((s, i) => (
                 <article className={`pd-feature ${i % 2 ? 'pd-feature--flip' : ''}`} key={s.id} id={s.id}>
                   <div className="pd-feature__copy reveal">
-                    <p className="pd-feature__kicker mono"><span>{String(i + 1).padStart(2, '0')}</span> {s.kicker}</p>
-                    <h3 className="pd-feature__title">{s.title}</h3>
-                    <p className="pd-feature__text">{s.text}</p>
+                    <p className="meta"><span className="pill pill--accent">{String(i + 1).padStart(2, '0')}</span> {s.kicker}</p>
+                    <h3 className="panel__title">{s.title}</h3>
+                    <p className="panel__text">{s.text}</p>
                     <ul className="pd-feature__points">
                       {s.points.map((p) => <li key={p}>{p}</li>)}
                     </ul>
@@ -115,7 +115,7 @@ export default function Paddock() {
             <ul className="pd-perks">
               {paddockPerks.map((p, i) => (
                 <li className="pd-perk card reveal" key={p.title} style={{ '--i': i }}>
-                  <h3>{p.title}</h3>
+                  <h3 className="card__title">{p.title}</h3>
                   <p>{p.desc}</p>
                 </li>
               ))}
@@ -128,9 +128,9 @@ export default function Paddock() {
             <SectionHead index="03" label="Getting started" title="Docked in three steps." />
             <ol className="pd-steps">
               {paddockSteps.map((s, i) => (
-                <li className="pd-step reveal" key={s.title}>
+                <li className="pd-step reveal" key={s.title} style={{ '--i': i }}>
                   <span className="pd-step__n">{String(i + 1).padStart(2, '0')}</span>
-                  <h3 className="pd-step__title">{s.title}</h3>
+                  <h3 className="pd-step__title card__title">{s.title}</h3>
                   <p className="pd-step__desc">{s.desc}</p>
                 </li>
               ))}
@@ -144,9 +144,9 @@ export default function Paddock() {
               <SectionHead index="04" label="Private by design" title="Your desk, your network." />
             </div>
             <ul className="pd-privacy__list">
-              {paddockPrivacy.map((p) => (
-                <li className="reveal" key={p.title}>
-                  <h3>{p.title}</h3>
+              {paddockPrivacy.map((p, i) => (
+                <li className="reveal" key={p.title} style={{ '--i': i }}>
+                  <h3 className="card__title">{p.title}</h3>
                   <p>{p.desc}</p>
                 </li>
               ))}
@@ -159,7 +159,7 @@ export default function Paddock() {
             <div className="pd-end__card reveal">
               <div>
                 <p className="pd-end__kicker mono">Source on GitHub</p>
-                <h2 className="pd-end__title">Put that spare tablet to work.</h2>
+                <h2 className="panel__title">Put that spare tablet to work.</h2>
                 <p className="pd-end__note">Vibe-coded by {profile.name.split(' ')[0]} with Claude.</p>
               </div>
               <div className="pd-end__cta">

@@ -91,7 +91,7 @@ export default function Nav() {
         </ul>
 
         <div className="nav__tools">
-          <a href="/warehouse" className="nav__play" aria-label="Play the warehouse game" onClick={() => trackEvent('warehouse_nav_clicked', { source: 'home' })}>
+          <a href="/warehouse" className="btn btn--primary btn--sm nav__play" aria-label="Play the warehouse game" onClick={() => trackEvent('warehouse_nav_clicked', { source: 'home' })}>
             <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor" /></svg>
             <span className="nav__play-label">Play the warehouse</span>
             <span className="nav__play-short">Play</span>
@@ -99,14 +99,14 @@ export default function Nav() {
           <span className="nav__clock mono" title="Local time in Noida">
             <span className="dot dot--live" aria-hidden="true" /> Noida {time} IST
           </span>
-          <button className="icon-btn" onClick={toggleTheme} aria-label="Toggle colour theme">
+          <button className="btn btn--ghost btn--icon" onClick={toggleTheme} aria-label="Toggle colour theme">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
               <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" />
               <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
             </svg>
           </button>
           <button
-            className="icon-btn nav__burger"
+            className="btn btn--ghost btn--icon nav__burger"
             onClick={() => setOpen((o) => !o)}
             aria-label="Toggle menu"
             aria-expanded={open}

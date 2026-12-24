@@ -39,7 +39,7 @@ function AbstractModal({ paper, onClose }) {
           {paper.tags.map((t) => <li className="chip" key={t}>{t}</li>)}
         </ul>
         <div className="modal__actions">
-          <button type="button" className="btn btn--ghost" onClick={onClose} ref={closeRef}>Close</button>
+          <button type="button" className="btn btn--ghost btn--sm" onClick={onClose} ref={closeRef}>Close</button>
         </div>
       </div>
     </div>
@@ -60,18 +60,18 @@ export default function Research() {
         </SectionHead>
         <div className="papers">
           {publications.map((p, i) => (
-            <article className="paper reveal" key={p.title}>
+            <article className="paper card reveal" key={p.title} style={{ '--i': i }}>
               <div className="paper__top">
                 <span>{p.journal}</span>
                 <span>{p.date}</span>
               </div>
               <p className="paper__stat">{p.stat}</p>
               <p className="paper__statlabel">{p.statLabel}</p>
-              <h3 className="paper__title">{p.title}</h3>
+              <h3 className="paper__title card__title">{p.title}</h3>
               <ul className="chips">
                 {p.tags.map((t) => <li className="chip" key={t}>{t}</li>)}
               </ul>
-              <button type="button" className="paper__open" onClick={() => setOpen(i)}>
+              <button type="button" className="btn btn--ghost btn--sm paper__open" onClick={() => setOpen(i)}>
                 Read abstract <span aria-hidden="true">↗</span>
               </button>
             </article>

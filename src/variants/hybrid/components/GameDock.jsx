@@ -9,16 +9,16 @@ const GAME_URL = '/warehouse';
 export default function GameDock() {
   const ref = useReveal();
   return (
-    <section className="game" id="play" ref={ref} aria-labelledby="game-title">
+    <section className="section" id="play" ref={ref} aria-labelledby="game-title">
       <div className="container">
-        <div className="game__cabinet reveal">
+        <div className="panel reveal">
           <div className="game__copy">
-            <p className="game__eyebrow">
-              <span className="game__badge">Bonus level</span>
+            <p className="meta">
+              <span className="pill pill--accent">Bonus level</span>
               <span>Playable · in your browser</span>
             </p>
-            <h2 className="game__title" id="game-title">Don't just read it. Drive the warehouse.</h2>
-            <p className="game__text">
+            <h2 className="panel__title" id="game-title">Don't just read it. Drive the warehouse.</h2>
+            <p className="panel__text">
               I built a playable 3D sortation hall. Drive the rover across the floor, reach signal towers
               to unlock my work history, pick up skill modules and data caches, and watch Put-to-Light and
               an ASRS run around you.
@@ -28,8 +28,8 @@ export default function GameDock() {
               <li><span>02</span>Power-up modules · skills</li>
               <li><span>03</span>Data caches · achievements</li>
             </ul>
-            <div className="game__actions">
-              <a href={GAME_URL} className="btn btn--primary game__start" onClick={() => trackEvent('warehouse_bonus_clicked', { target: 'button' })}>
+            <div className="panel__actions">
+              <a href={GAME_URL} className="btn btn--primary" onClick={() => trackEvent('warehouse_bonus_clicked', { target: 'button' })}>
                 <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor" /></svg>
                 Start the shift
               </a>

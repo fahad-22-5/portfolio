@@ -7,7 +7,7 @@ import { experiences } from '../data';
 export default function Experience() {
   const ref = useReveal();
   return (
-    <section className="section" id="work" ref={ref}>
+    <section className="section section--alt" id="work" ref={ref}>
       <div className="container split">
         <SectionHead index="01" label="Route history" title="Where I've shipped.">
           Three checkpoints, with go-lives from Noida to Madrid and Riyadh — and one constant: systems that have to
@@ -20,7 +20,7 @@ export default function Experience() {
             return (
               <li className={`route__stop reveal ${isActive ? 'route__stop--active' : ''}`} key={exp.code}>
                 <div className="route__marker" aria-hidden="true" />
-                <div className="route__meta">
+                <div className="meta">
                   <span className={`pill ${isActive ? 'pill--accent' : ''}`}>{exp.status}</span>
                   <span>{exp.period}</span>
                   <span>{exp.location}</span>

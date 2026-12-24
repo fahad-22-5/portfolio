@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import DotReason from '../../../components/DotReason';
 import Barcode from './Barcode';
 import './Intro.css';
@@ -40,8 +40,14 @@ function prefersReducedMotion() {
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+// Links like /#projects (e.g. "Back to portfolio") ask for a section, not the show.
+function hasSectionHash() {
+  const id = window.location.hash.slice(1);
+  return Boolean(id) && id !== 'top';
+}
+
 export default function Intro() {
-  const [phase, setPhase] = useState(() => (prefersReducedMotion() ? 'done' : 'loading'));
+  const [phase, setPhase] = useState(() => (prefersReducedMotion() || hasSectionHash() ? 'done' : 'loading'));
   const [t, setT] = useState(0); // ms since the current phase started
   const phaseStart = useRef(performance.now());
 
@@ -71,9 +77,22 @@ export default function Intro() {
     root.dataset.intro = phase === 'done' ? 'done' : phase === 'reveal' ? 'reveal' : 'playing';
   }, [phase]);
 
+  // The homepage is lazy-loaded, so the browser's own jump to the hash finds
+  // nothing. Do it here before first paint, and again once fonts settle the layout.
+  useLayoutEffect(() => {
+    if (!hasSectionHash()) return;
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (!target) return;
+    document.documentElement.dataset.deeplink = '';
+    const jump = () => target.scrollIntoView({ behavior: 'instant', block: 'start' });
+    jump();
+    const y = window.scrollY;
+    document.fonts?.ready.then(() => { if (Math.abs(window.scrollY - y) < 4) jump(); });
+  }, []);
+
   // "Replay intro" (footer) restarts the whole sequence.
   useEffect(() => {
-    const replay = () => { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); goTo('loading'); };
+    const replay = () => { delete document.documentElement.dataset.deeplink; window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); goTo('loading'); };
     window.addEventListener('intro:replay', replay);
     return () => window.removeEventListener('intro:replay', replay);
   }, [goTo]);
