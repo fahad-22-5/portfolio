@@ -7,9 +7,9 @@ import { highlights, education, offShift } from '../data';
 export default function About() {
   const ref = useReveal();
   return (
-    <section className="section section--alt" id="about" ref={ref}>
+    <section className="section" id="about" ref={ref}>
       <div className="container">
-        <SectionHead index="05" label="The person behind the packets" title="Hi, I'm Fahad." />
+        <SectionHead index="06" label="The person behind the packets" title="Hi, I'm Fahad." />
 
         <div className="about">
           <figure className="about__portrait idcard reveal" aria-label="Staff badge">

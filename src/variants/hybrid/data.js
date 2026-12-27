@@ -71,6 +71,54 @@ export const experiences = [
   },
 ];
 
+// Forward deployed work. The first entry is the featured one.
+// Clients are described, never named.
+export const fieldReports = [
+  {
+    place: 'Madrid, Spain',
+    mode: 'On-site',
+    client: 'European last-mile logistics',
+    stat: '2.5 mo',
+    statLabel: 'on-site with the client’s team, from integration to go-live',
+    report: [
+      ['The job', 'Bring sorting and warehouse automation software live for a major last-mile e-commerce logistics provider.'],
+      ['My part', 'Led the deployment: integrated the software with the floor, ran it with their team and fixed things on the spot when the floor showed us something the spec didn’t.'],
+      ['Outcome', 'Live, with the client’s team trained to run it.'],
+    ],
+    tags: ['Deployment lead', 'Integration', 'Live debugging', 'Client training'],
+  },
+  {
+    place: 'Retail automation, India',
+    mode: 'On-site',
+    client: 'One of India’s largest retailers',
+    report: [
+      ['The job', 'Get Put-to-Light, conveyors and the client’s own systems working as one line.'],
+      ['My part', 'Built the .NET web backend and the RabbitMQ APIs the client integrates with, then ran the integration testing at their site.'],
+      ['Outcome', 'Delivered end to end, with UAT signed off by the client.'],
+    ],
+    tags: ['.NET', 'RabbitMQ', 'PTL', 'UAT sign-off'],
+  },
+  {
+    place: 'Riyadh, Saudi Arabia',
+    mode: 'Remote',
+    client: 'Leading Middle Eastern apparel brand',
+    report: [
+      ['The job', 'High-throughput Put-to-Light and conveyor automation for the brand’s fulfilment.'],
+      ['My part', 'Deployed the system and tested it remotely, without standing on the floor.'],
+      ['Outcome', 'Supports both B2B and B2C fulfilment.'],
+    ],
+    tags: ['PTL', 'Conveyors', 'Remote testing', 'B2B + B2C'],
+  },
+];
+
+export const deployLoop = [
+  { title: 'Build', desc: 'Design the services and the PLC layer that talks to the hardware.' },
+  { title: 'Test together', desc: 'Integration testing and UAT with the client’s team, not just mine.' },
+  { title: 'Go live', desc: 'Be there for it, and fix what the spec missed.' },
+  { title: 'Train', desc: 'Walkthroughs and live demos for the people who will use it.' },
+  { title: 'Stay on', desc: 'Debug live issues and ship fixes after handover.' },
+];
+
 export const skillBins = [
   { bin: 'A', title: 'Backend Core', skills: ['.NET', 'C#', 'RabbitMQ', 'Windows Services', 'RESTful APIs', 'API Design', 'Unit Testing', 'OOPs'] },
   { bin: 'B', title: 'Data & Storage', skills: ['SQL Server', 'MySQL', 'Stored Procedures', 'Database Design', 'NoSQL'] },

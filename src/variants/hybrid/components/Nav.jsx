@@ -4,6 +4,7 @@ import { trackEvent } from '../../../utils/analytics';
 
 const links = [
   { id: 'work', label: 'Experience' },
+  { id: 'field', label: 'Field work' },
   { id: 'projects', label: 'Projects' },
   { id: 'skills', label: 'Skills' },
   { id: 'research', label: 'Publications' },

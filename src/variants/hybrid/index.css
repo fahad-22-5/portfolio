@@ -194,7 +194,7 @@ strong { font-weight: 650; color: var(--ink); }
 .nav__mark { display: block; width: 38px; height: 38px; flex: none; }
 .nav__name { white-space: nowrap; }
 .nav__links { display: flex; gap: 2px; margin-left: auto; }
-.nav__links a { position: relative; display: block; padding: 8px 12px; font-size: 15px; color: var(--ink-2); transition: color 0.2s; }
+.nav__links a { position: relative; display: block; padding: 8px 12px; font-size: 15px; white-space: nowrap; color: var(--ink-2); transition: color 0.2s; }
 .nav__links a:hover,
 .nav__links a.is-active { color: var(--ink); }
 .nav__links a.is-active::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; background: var(--accent); }
@@ -579,6 +579,8 @@ a.panel:active { transform: translate(2px, 2px); box-shadow: 8px 8px 0 var(--acc
 /* Lists inside a block follow it in, always with the same step. --n is the index */
 .route__stop.is-visible .route__bullets li,
 .module.is-visible .tile,
+.field-lead.is-visible .field-report > div,
+.field-card.is-visible .field-report > div,
 .about__body.is-visible .facts > div,
 .about__body.is-visible .edu li,
 .contact__intro.is-visible .contact__links li { animation: rise-in-sm 450ms var(--ease) backwards; animation-delay: calc(160ms + var(--n, 0) * 40ms); }
@@ -903,9 +905,14 @@ html[data-intro='playing'] .tally__cell { animation-play-state: paused; }
 @keyframes play-ping { 0% { opacity: 0.7; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35, 1.6); } }
 html[data-intro='playing'] .nav__play::after { animation-play-state: paused; }
 .nav__play-short { display: none; }
-@media (max-width: 1080px) {
+@media (max-width: 1380px) { .nav__clock { display: none; } }
+@media (max-width: 1240px) {
   .nav__play-label { display: none; }
   .nav__play-short { display: inline; }
+}
+@media (min-width: 861px) and (max-width: 1080px) {
+  .nav__name { display: none; }
+  .nav__links a { padding: 8px 9px; }
 }
 
 /* Cabinet */
@@ -1047,7 +1054,6 @@ html[data-intro='playing'] .footer { animation-play-state: paused; }
   .tally__cell:nth-child(2n) { padding-left: 0; border-left: 0 !important; }
   .tally__cell:nth-child(n + 4) { border-top: 1px solid var(--line); }
   .offshift__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .nav__clock { display: none; }
 }
 
 @media (max-width: 900px) {
@@ -1063,7 +1069,7 @@ html[data-intro='playing'] .footer { animation-play-state: paused; }
   .label { max-width: 440px; transform: rotate(1deg); margin-right: 10px; }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .nav__burger { display: inline-flex; }
   .nav__name { display: none; }
   .nav__tools { margin-left: auto; }
@@ -1131,3 +1137,50 @@ html[data-intro='playing'] .footer { animation-play-state: paused; }
   box-shadow: 0 0 0 1px #000, 0 30px 70px -20px rgba(0, 0, 0, 0.6);
 }
 .padshot img { width: 100%; height: auto; border-radius: clamp(10px, 1.5vw, 18px); background: #0b0c10; }
+
+/* ==========================================================================
+   Field work: deployments as field reports, then the loop they follow
+   ========================================================================== */
+.field-lead { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: stretch; }
+.field-report { margin-top: 20px; }
+.field-report > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-top: 1px solid var(--line-2); }
+.field-report dt { padding-top: 3px; font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.field-report dd { font-size: 16px; color: var(--ink-2); }
+.field-report > div:last-child dt { color: var(--accent-text); }
+.field-report > div:last-child dd { color: var(--ink); font-weight: 600; }
+
+.field-ticket { position: relative; display: flex; flex-direction: column; justify-content: center; padding: clamp(22px, 3vw, 36px); background: var(--inset); border: var(--bw) dashed var(--line-2); border-radius: var(--r-ctl); }
+.field-ticket__k { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.field-ticket__stat { margin-top: 12px; font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: clamp(54px, 6.4vw, 86px); line-height: 0.9; letter-spacing: -0.04em; color: var(--accent-text); white-space: nowrap; }
+.field-ticket__label { margin: 14px 0 22px; max-width: 30ch; color: var(--ink-2); }
+.field-ticket__stamp {
+  position: absolute; right: 18px; top: -16px; padding: 4px 14px;
+  border: 3px solid var(--accent); border-radius: var(--r-ctl); background: var(--label-bg); color: var(--accent-text);
+  font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: 22px; line-height: 1.3; letter-spacing: 0.06em; text-transform: uppercase;
+  transform: rotate(-8deg);
+}
+.field-lead.is-visible .field-ticket__stamp { animation: field-stamp 320ms var(--ease) backwards 700ms; }
+@keyframes field-stamp { from { opacity: 0; transform: rotate(-14deg) scale(1.6); } }
+
+.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
+.field-card { display: flex; flex-direction: column; }
+.field-card__title { margin-top: 14px; font-family: var(--font-display); font-weight: 750; font-size: clamp(24px, 2.4vw, 30px); letter-spacing: -0.015em; line-height: 1.15; }
+.field-card .field-report { margin-bottom: 18px; }
+.field-card .chips { margin-top: auto; }
+
+.field-loop { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 30px; }
+.field-loop__stop { position: relative; padding: 26px 22px 0 0; border-top: 2px solid var(--line-strong); }
+.field-loop__stop::before { content: ''; position: absolute; top: -8px; left: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--bg); }
+.field-loop__stop p { margin-top: 8px; font-size: 15px; color: var(--ink-2); }
+
+@media (max-width: 900px) {
+  .field-lead, .field-grid { grid-template-columns: minmax(0, 1fr); }
+  /* The loop turns into a vertical route */
+  .field-loop { grid-template-columns: minmax(0, 1fr); }
+  .field-loop__stop { padding: 0 0 28px 28px; border-top: 0; border-left: 2px solid var(--line-strong); margin-left: 7px; }
+  .field-loop__stop:last-child { padding-bottom: 0; }
+  .field-loop__stop::before { top: 5px; left: -8px; }
+}
+@media (max-width: 560px) {
+  .field-report > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}

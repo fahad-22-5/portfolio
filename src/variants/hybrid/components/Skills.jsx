@@ -8,9 +8,9 @@ import { skillBins, softSkills } from '../data';
 export default function Skills() {
   const ref = useReveal();
   return (
-    <section className="section section--alt" id="skills" ref={ref}>
+    <section className="section" id="skills" ref={ref}>
       <div className="container">
-        <SectionHead index="03" label="Server room" title="What's running on the servers." />
+        <SectionHead index="04" label="Server room" title="What's running on the servers." />
         <div className="modules">
           {skillBins.map((bin, b) => (
             <article className="module card reveal" key={bin.bin} style={{ '--i': b }}>

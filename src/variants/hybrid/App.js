@@ -7,6 +7,7 @@ import Hero from './components/Hero';
 import Conveyor from './components/Conveyor';
 import Experience from './components/Experience';
 import GameDock from './components/GameDock';
+import FieldWork from './components/FieldWork';
 import Projects from './components/Projects';
 import Skills from './components/Skills';
 import Research from './components/Research';
@@ -37,6 +38,7 @@ export default function App() {
         <Conveyor />
         <GameDock />
         <Experience />
+        <FieldWork />
         <Projects />
         <Skills />
         <Research />

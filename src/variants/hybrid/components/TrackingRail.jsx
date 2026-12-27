@@ -6,6 +6,7 @@ const STOPS = [
   { id: 'top', label: 'Label printed' },
   { id: 'play', label: 'Detour · Bonus level' },
   { id: 'work', label: 'In transit · Route' },
+  { id: 'field', label: 'On site · Field work' },
   { id: 'projects', label: 'Side build · Projects' },
   { id: 'skills', label: 'At hub · Server room' },
   { id: 'research', label: 'Scanned · Research' },

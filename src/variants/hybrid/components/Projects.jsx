@@ -10,9 +10,9 @@ import { trackEvent } from '../../../utils/analytics';
 export default function Projects() {
   const ref = useReveal();
   return (
-    <section className="section" id="projects" ref={ref}>
+    <section className="section section--alt" id="projects" ref={ref}>
       <div className="container">
-        <SectionHead index="02" label="Built after hours" title="Side builds.">
+        <SectionHead index="03" label="Built after hours" title="Side builds.">
           Things I make for myself when the warehouse is quiet.
         </SectionHead>
 
