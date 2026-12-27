@@ -1,8 +1,10 @@
 import React from 'react';
 import SectionHead from './SectionHead';
 import Barcode from './Barcode';
+import Arrow from './Arrow';
 import useReveal from '../useReveal';
 import { highlights, education, offShift } from '../data';
+import { trackEvent } from '../../../utils/analytics';
 
 export default function About() {
   const ref = useReveal();
@@ -74,16 +76,33 @@ export default function About() {
           </div>
         </div>
 
-        <div className="offshift">
+        <div className="offshift" id="off-shift">
           <h3 className="sub reveal">Off shift</h3>
           <div className="offshift__grid">
-            {offShift.map((f, i) => (
-              <article className="offshift__card card reveal" key={f.title} style={{ '--i': i }}>
-                <span className="offshift__n">{String(i + 1).padStart(2, '0')}</span>
-                <h4 className="card__title">{f.title}</h4>
-                <p>{f.desc}</p>
-              </article>
-            ))}
+            {offShift.map((f, i) => {
+              const number = <span className="offshift__n">{String(i + 1).padStart(2, '0')}</span>;
+              // A card with something to play is a link as a whole.
+              return f.play ? (
+                <a
+                  className="offshift__card offshift__card--play card reveal"
+                  key={f.title}
+                  style={{ '--i': i }}
+                  href={f.play.url}
+                  onClick={() => trackEvent('cafe_opened', { from: 'caffeine_powered' })}
+                >
+                  <span className="offshift__top meta">{number}<span className="pill pill--accent">{f.play.note}</span></span>
+                  <h4 className="card__title">{f.title}</h4>
+                  <p>{f.desc}</p>
+                  <span className="offshift__go">{f.play.label} <Arrow /></span>
+                </a>
+              ) : (
+                <article className="offshift__card card reveal" key={f.title} style={{ '--i': i }}>
+                  {number}
+                  <h4 className="card__title">{f.title}</h4>
+                  <p>{f.desc}</p>
+                </article>
+              );
+            })}
           </div>
         </div>
       </div>

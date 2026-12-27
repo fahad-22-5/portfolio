@@ -13,7 +13,8 @@ import reportWebVitals from './reportWebVitals';
 //   /warehouse        -> the 3D warehouse game (served by the previous site's router)
 //   /preview/*        -> unlisted design previews (noindex)
 //   /hammersmith      -> unlisted: the Hammersmith cat's-eye tour, a static page in public/hammersmith/
-//                        (Vercel rewrites /hammersmith to it; this redirect covers the dev server)
+//   /cafe             -> the 3D barista game, a static page in public/cafe/ (opened from the "Caffeine powered" card)
+//                        (Vercel rewrites both to their pages; the redirect below covers the dev server)
 const Home = lazy(() => import('./variants/hybrid/App'));
 const OldSite = lazy(() => import('./App'));
 const PaddockPage = lazy(() => import('./variants/hybrid/Paddock'));
@@ -30,8 +31,8 @@ const Preview = PREVIEWS[path];
 const isHome = path === '';
 const isPaddock = path === '/paddock';
 const isOld = path === OLD_BASE || path.startsWith(`${OLD_BASE}/`);
-const isHammersmith = path === '/hammersmith';
-if (isHammersmith) window.location.replace(`/hammersmith/${window.location.search}`);
+const isStaticPage = path === '/hammersmith' || path === '/cafe';
+if (isStaticPage) window.location.replace(`${path}/${window.location.search}`);
 
 if (Preview) {
   const robots = document.createElement('meta');
@@ -41,7 +42,7 @@ if (Preview) {
 }
 
 let page;
-if (isHammersmith) page = null;
+if (isStaticPage) page = null;
 else if (Preview) page = <Preview />;
 else if (isHome) page = <Home />;
 else if (isPaddock) page = <PaddockPage />;
@@ -50,7 +51,7 @@ else page = <BrowserRouter><OldSite /></BrowserRouter>;
 
 // Pages with their own intro get a plain dark hold screen instead of the
 // previous site's "Loading portfolio" splash.
-const fallback = Preview || isHome || isHammersmith
+const fallback = Preview || isHome || isStaticPage
   ? (
     <div style={{ position: 'fixed', inset: 0, background: '#0d0d0a', display: 'grid', placeItems: 'center' }} role="status" aria-label="Loading">
       <DotReason size={64} dotSize={2.8} density={10} tilt={20} backOpacity={0.18} aria-hidden="true" />

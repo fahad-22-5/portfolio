@@ -434,6 +434,10 @@ strong { font-weight: 650; color: var(--ink); }
 .offshift__n { font-family: var(--font-mono); font-size: 12px; color: var(--accent-text); }
 .offshift__card .card__title { margin: 14px 0 8px; }
 .offshift__card p { font-size: 15px; color: var(--ink-2); }
+.offshift__card--play { display: flex; flex-direction: column; border-color: var(--accent); }
+.offshift__top { flex-wrap: nowrap; justify-content: space-between; height: 27px; }
+.offshift__top .offshift__n { padding-top: 4px; }
+.offshift__go { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 18px; font-weight: 650; color: var(--accent-text); }
 
 /* ---------- Contact: red halftone dispatch panel (from the comic design) ---------- */
 .contact { position: relative; isolation: isolate; padding: clamp(84px, 11vw, 140px) 0; background: var(--signal-red); color: #fffdf6; border-top: var(--bw) solid #121212; }
@@ -504,6 +508,7 @@ strong { font-weight: 650; color: var(--ink); }
   .btn:not(:disabled):hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--btn-shadow); }
   .btn--ghost:hover { background: var(--ink); color: var(--bg); }
   .btn:hover .arrow,
+  .offshift__card--play:hover .arrow,
   a.panel:hover .arrow { transform: translateX(3px); }
   .btn:hover .arrow--back,
   a:hover > .arrow--back { transform: translateX(-3px) scaleX(-1); }
@@ -518,6 +523,7 @@ strong { font-weight: 650; color: var(--ink); }
 /* Press: everything clickable sinks into its shadow */
 .btn:not(:disabled):active { transform: translate(1px, 1px); box-shadow: none; }
 a.panel:active { transform: translate(2px, 2px); box-shadow: 8px 8px 0 var(--accent); }
+a.card:active { transform: translate(1px, 1px); box-shadow: none; }
 .contact__links a:active { transform: translate(1px, 1px); box-shadow: 3px 3px 0 #121212; }
 
 /* ==========================================================================
@@ -892,7 +898,7 @@ html[data-intro='playing'] .tally__cell { animation-play-state: paused; }
 
 
 /* ==========================================================================
-   Warehouse game entry points: nav button + "bonus level" cabinet
+   Games: nav button + the Playables cabinets
    ========================================================================== */
 
 /* Nav: always-visible Play button; pings a few times once the page is live */
@@ -915,11 +921,16 @@ html[data-intro='playing'] .nav__play::after { animation-play-state: paused; }
   .nav__links a { padding: 8px 9px; }
 }
 
-/* Cabinet */
+/* Cabinets */
+.playables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
+.playable { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 26px; align-items: stretch; }
+.playable__copy { display: flex; flex-direction: column; }
+.playable .panel__title { font-size: clamp(28px, 3vw, 40px); }
+.playable .panel__actions { margin-top: auto; padding-top: 26px; }
+@media (max-width: 900px) { .playables { grid-template-columns: minmax(0, 1fr); } }
 .game__features { display: grid; gap: 8px; margin-top: 20px; }
 .game__features li { display: flex; align-items: baseline; gap: 12px; font-weight: 600; font-size: 15px; }
 .game__features span { font-family: var(--font-mono); font-size: 11px; color: var(--accent-text); }
-.game__hint { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 
 /* Screen with a live mission preview */
 .game__screen {
@@ -936,7 +947,14 @@ html[data-intro='playing'] .nav__play::after { animation-play-state: paused; }
 @media (hover: hover) and (pointer: fine) {
   .game__screen:hover { border-color: var(--accent); }
 }
-.game__arena { display: block; width: 100%; height: 100%; }
+.game__arena,
+.game__photo { display: block; width: 100%; height: 100%; }
+.game__photo { object-fit: cover; }
+.game__screen--cafe::before { /* keeps the text readable over the picture */
+  content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(7, 7, 10, 0.78), transparent 24%, transparent 74%, rgba(7, 7, 10, 0.82));
+}
+.game__screen--cafe .game__hud { color: #fffdf6; }
 .game__hud {
   position: absolute; z-index: 2; left: 14px; right: 14px; top: 12px;
   display: flex; justify-content: space-between; gap: 12px;

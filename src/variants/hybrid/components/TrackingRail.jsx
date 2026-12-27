@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 // scroll, stopping at a checkpoint per section with a tracking status.
 const STOPS = [
   { id: 'top', label: 'Label printed' },
-  { id: 'play', label: 'Detour · Bonus level' },
+  { id: 'play', label: 'Detour · Playables' },
   { id: 'work', label: 'In transit · Route' },
   { id: 'field', label: 'On site · Field work' },
   { id: 'projects', label: 'Side build · Projects' },

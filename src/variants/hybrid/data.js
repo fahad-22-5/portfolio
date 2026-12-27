@@ -167,8 +167,36 @@ export const education = [
   { period: 'Certifications', school: 'AWS Academy Graduate', detail: 'Elements of AI — University of Helsinki' },
 ];
 
+// Games on this site, shown in the Playables section.
+export const playables = [
+  {
+    id: 'warehouse',
+    kind: 'Warehouse rover',
+    input: 'Keyboard or touch',
+    title: 'Drive the warehouse.',
+    text: 'A 3D sortation hall. Drive the rover across the floor, reach signal towers to unlock my work history, and watch Put-to-Light and an ASRS run around you.',
+    features: ['Signal towers · work history', 'Power-up modules · skills', 'Data caches · achievements'],
+    hud: ['Mission 1 / 3', 'Reach the signal tower'],
+    cta: 'Start the shift',
+    url: '/warehouse',
+    event: 'warehouse_bonus_clicked',
+  },
+  {
+    id: 'cafe',
+    kind: 'Barista sim',
+    input: 'Mouse + keyboard',
+    title: 'Run the coffee bar.',
+    text: 'A first-person 3D cafe where every drink is made by hand. Pull the shot, steam the milk and pour it while customers wait. The score comes from what you did, never from luck.',
+    features: ['Grind and tamp · espresso', 'Steam and pour · latte art', 'Serve the queue · five shifts'],
+    hud: ['Doors open', '3 customers waiting'],
+    cta: 'Open the cafe',
+    url: '/cafe?from=playables',
+    event: 'cafe_opened',
+  },
+];
+
 export const offShift = [
-  { title: 'Caffeine powered', desc: 'Deep down the specialty-coffee rabbit hole. Output is now measured in espresso shots and pour-over bloom times.' },
+  { title: 'Caffeine powered', desc: 'Deep down the specialty-coffee rabbit hole. Output is now measured in espresso shots and pour-over bloom times.', play: { url: '/cafe', label: 'Open my 3D cafe', note: 'Playable' } },
   { title: 'Spider-sense, on call', desc: "Massive superhero nerd. I don't spin webs, I build the systems behind them, and my spider-sense is an alert that tingles before the warehouse floor notices anything." },
   { title: 'Globe trotter', desc: 'Have passport, will travel — getting lost in foreign cities and pretending I speak the language.' },
   { title: 'Cinema purist', desc: "If I'm watching a movie, it's in a theatre. No laptops, no small screens, no exceptions." },

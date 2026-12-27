@@ -5,6 +5,10 @@
       "destination": "/hammersmith/index.html"
     },
     {
+      "source": "/cafe",
+      "destination": "/cafe/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
