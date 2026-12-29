@@ -698,114 +698,126 @@ html[data-intro='playing'] .hero-floor { animation-play-state: paused; }
 
 
 /* ==========================================================================
-   Hero = one big shipping label, printed after the intro
+   Hero = one wide shipping label, printed sideways, its stub torn off
    ========================================================================== */
-.hero { padding: clamp(28px, 4.5vw, 56px) 0 0; }
+.hero { padding: 22px 0 0; overflow-x: clip; } /* clip: the label feeds in from the right and sits tilted */
 .hero__inner { display: flex; flex-direction: column; align-items: center; }
-.hero__eyebrow { margin-bottom: 6px; animation: rise-in 600ms var(--ease) backwards 3300ms; }
+.hero__eyebrow { margin-bottom: 0; animation: rise-in 600ms var(--ease) backwards 3300ms; }
 
-.biglabel-wrap { position: relative; width: min(1000px, 100%); padding-top: 52px; }
+.biglabel-wrap { position: relative; width: min(1120px, 100%); padding-top: 22px; }
 
-/* Thermal printer: drops in, prints, cuts, lifts away (times from the door roll-up) */
+/* Thermal printer: stands at the right edge and feeds left, so the headline
+   comes out in reading order and the stub last. */
 .printer {
-  position: absolute; z-index: 3; top: 0; left: -3%; right: -3%; height: 52px;
-  display: flex; align-items: center; gap: 12px; padding: 0 20px 10px;
-  background: linear-gradient(180deg, var(--surface-2), var(--surface));
-  border: 1.5px solid var(--line-strong); border-radius: 12px 12px 6px 6px;
+  position: absolute; z-index: 3; top: 6px; bottom: -16px; right: max(-54px, -1 * var(--gutter) + 4px); width: 58px;
+  display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px 0 18px 12px;
+  background: linear-gradient(90deg, var(--surface-2), var(--surface));
+  border: 1.5px solid var(--line-strong); border-radius: 6px 12px 12px 6px;
   box-shadow: 6px 6px 0 var(--line-strong);
   opacity: 0;
-  animation: printer-cycle 2700ms var(--ease) 200ms forwards;
+  animation: printer-cycle 3000ms var(--ease) 200ms forwards;
 }
 @keyframes printer-cycle {
-  0% { opacity: 0; transform: translateY(-16px); }
-  9%, 85% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: translateY(-20px); }
+  0% { opacity: 0; transform: translateX(18px); }
+  8%, 86% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateX(26px); }
 }
-.printer__led { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: printer-led 500ms steps(2, start) 6; animation-delay: 300ms; }
+.printer__led { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: printer-led 500ms steps(2, start) 6; animation-delay: 300ms; }
 @keyframes printer-led { 50% { opacity: 0.2; } }
-.printer__brand { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-.printer__status { position: relative; margin-left: auto; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
-.printer__status-done { position: absolute; right: 0; top: 0; white-space: nowrap; color: var(--accent-text); opacity: 0; animation: status-swap-in 200ms var(--ease) 2050ms forwards; }
-.printer__status-run { display: inline-block; animation: status-swap-out 200ms var(--ease) 2050ms forwards; }
+.printer__brand,
+.printer__status { writing-mode: vertical-rl; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; }
+.printer__brand { letter-spacing: 0.1em; color: var(--muted); }
+.printer__status { position: relative; margin-top: auto; letter-spacing: 0.08em; color: var(--ink); }
+.printer__status-done { position: absolute; left: 0; bottom: 0; white-space: nowrap; color: var(--accent-text); opacity: 0; animation: status-swap-in 200ms var(--ease) 2350ms forwards; }
+.printer__status-run { display: inline-block; animation: status-swap-out 200ms var(--ease) 2350ms forwards; }
 @keyframes status-swap-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @keyframes status-swap-out { to { opacity: 0; transform: translateY(-4px); } }
-.printer__slot { position: absolute; left: 16px; right: 16px; bottom: 4px; height: 5px; border-radius: 3px; background: #000; }
+.printer__slot { position: absolute; left: 4px; top: 14px; bottom: 14px; width: 5px; border-radius: 3px; background: #000; }
 .printer__head {
-  position: absolute; left: 16px; right: 16px; bottom: 5px; height: 2px;
-  background: var(--accent); box-shadow: 0 0 10px var(--accent);
-  opacity: 0; animation: head-on 1500ms linear 500ms;
+  position: absolute; left: 1px; top: 14px; width: 9px; height: 46px; border-radius: 3px;
+  background: var(--accent); box-shadow: 0 0 14px var(--accent);
+  opacity: 0; animation: head-on 1800ms linear 500ms, head-run 225ms ease-in-out 500ms 8 alternate;
 }
-@keyframes head-on { 0%, 100% { opacity: 0; } 4%, 96% { opacity: 1; } 30% { opacity: 0.6; } 55% { opacity: 1; } 78% { opacity: 0.7; } }
+@keyframes head-on { 0%, 100% { opacity: 0; } 3%, 97% { opacity: 1; } }
+@keyframes head-run { from { top: 14px; } to { top: calc(100% - 60px); } }
 .printer__cut {
-  position: absolute; left: 16px; right: 16px; bottom: 5px; height: 2px;
-  background: #fffdf6; transform-origin: left center; opacity: 0;
-  animation: cut-swipe 240ms var(--ease) 2000ms;
+  position: absolute; left: 5px; top: 14px; bottom: 14px; width: 2px;
+  background: #fffdf6; transform-origin: center top; opacity: 0;
+  animation: cut-swipe 240ms var(--ease) 2300ms;
 }
-@keyframes cut-swipe { 0% { opacity: 1; transform: scaleX(0); } 70% { opacity: 1; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1); } }
+@keyframes cut-swipe { 0% { opacity: 1; transform: scaleY(0); } 70% { opacity: 1; transform: scaleY(1); } 100% { opacity: 0; transform: scaleY(1); } }
 
 /* The label feeds out of the slot leading edge first (constant speed), gets
    a tug when it's cut, then is slapped down at its tilt. The clip keeps
-   everything above the slot hidden while it feeds. */
-.biglabel { animation: label-print 2300ms backwards 500ms; }
-@keyframes label-print {
-  0% { transform: translateY(-100%) rotate(0deg); clip-path: inset(100% -32px -32px -32px); animation-timing-function: linear; }
-  65% { transform: translateY(0) rotate(0deg); clip-path: inset(0 -32px -32px -32px); animation-timing-function: var(--ease); }
-  70% { transform: translateY(6px) rotate(0deg); clip-path: inset(-32px -32px -32px -32px); animation-timing-function: var(--ease); }
-  76% { transform: translateY(0) rotate(0deg); clip-path: inset(-32px -32px -32px -32px); animation-timing-function: var(--ease); }
-  90% { transform: translateY(3px) rotate(-2.4deg); clip-path: inset(-32px -32px -32px -32px); }
-  100% { transform: rotate(-1.2deg); clip-path: inset(-32px -32px -32px -32px); }
-}
-
+   everything still inside the printer hidden while it feeds. */
 .biglabel {
-  position: relative;
-  background: var(--label-bg); color: var(--ink);
-  border: var(--bw) solid var(--line-strong); border-radius: var(--r-card);
-  box-shadow: 10px 10px 0 var(--line-strong);
+  position: relative; color: var(--ink);
+  display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr);
   transform: rotate(-1.2deg); transform-origin: 50% 0;
+  animation: label-print 2600ms backwards 500ms;
 }
-.biglabel__main,
-.biglabel__split,
-.biglabel__note,
-.biglabel__code,
-.biglabel__foot { border-top: 1.5px solid var(--line-strong); }
+@keyframes label-print {
+  0% { transform: translateX(100%); clip-path: inset(-32px 100% -32px -32px); animation-timing-function: linear; }
+  69% { transform: none; clip-path: inset(-32px 0 -32px -32px); animation-timing-function: var(--ease); }
+  74% { transform: translateX(-9px); clip-path: inset(-32px); animation-timing-function: var(--ease); }
+  80% { transform: none; clip-path: inset(-32px); animation-timing-function: var(--ease); }
+  91% { transform: translateY(3px) rotate(-2.4deg); clip-path: inset(-32px); }
+  100% { transform: rotate(-1.2deg); clip-path: inset(-32px); }
+}
+.biglabel__piece {
+  display: flex; flex-direction: column;
+  background: var(--label-bg); border: var(--bw) solid var(--line-strong);
+  box-shadow: 10px 10px 0 var(--line-strong);
+}
+.biglabel__body { border-right: 3px dashed var(--line-strong); border-radius: var(--r-card) 0 0 var(--r-card); }
+
+/* The stub rips off along the dashes and stays off */
+.biglabel__stub {
+  position: relative; z-index: 1;
+  border-left: 3px dashed var(--line-strong); border-radius: 0 var(--r-card) var(--r-card) 0;
+  transform: translate(20px, 9px) rotate(2.7deg); transform-origin: 0 0;
+  transition: transform 260ms var(--ease), box-shadow 200ms ease;
+  animation: stub-rip 620ms backwards 3850ms;
+}
+@keyframes stub-rip {
+  0% { transform: none; animation-timing-function: ease-in; }
+  30% { transform: translate(3px, 1px) rotate(0.7deg); animation-timing-function: ease-in-out; }
+  44% { transform: translate(3px, 1px) rotate(0.6deg); animation-timing-function: var(--ease); }
+  72% { transform: translate(27px, 12px) rotate(4deg); }
+}
+.biglabel__stub > * + * { border-top: 1.5px solid var(--line-strong); }
 
 .biglabel__tiny { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
-.biglabel__head { display: flex; align-items: center; gap: 16px; padding: 16px 22px; }
+.biglabel__head { display: flex; align-items: center; gap: 16px; padding: 14px 22px; }
 .biglabel__priority { display: grid; place-items: center; width: 56px; height: 56px; flex: none; background: var(--ink); color: var(--bg); font-weight: 800; font-size: 26px; font-stretch: 125%; }
 .biglabel__service { font-weight: 700; font-size: 18px; }
-.biglabel__ref { margin-left: auto; align-self: flex-start; }
-.biglabel__main { position: relative; padding: clamp(22px, 3vw, 34px) 22px clamp(24px, 3.2vw, 38px); }
-.biglabel .hero__title { font-size: clamp(38px, 5.4vw, 80px); }
-.biglabel__split { display: grid; grid-template-columns: 1fr 1fr; }
-.biglabel__split > div { padding: 14px 22px; }
-.biglabel__split > div + div { border-left: 1.5px solid var(--line-strong); }
+.biglabel__main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px 26px 26px; border-top: 1.5px solid var(--line-strong); }
+.biglabel .hero__title { font-size: clamp(36px, min(4.5vw, 8.3vh), 66px); }
+.biglabel__pitch { margin-top: 16px; max-width: 46ch; font-size: clamp(19px, 1.65vw, 24px); font-weight: 650; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
+.biglabel__lede { margin-top: 10px; max-width: 52ch; font-size: 15.5px; line-height: 1.5; color: var(--ink-2); }
+.biglabel__addr { padding: 12px 22px; }
 .biglabel__value { font-size: 17px; font-weight: 650; line-height: 1.3; }
 .biglabel__value span { display: block; margin-top: 2px; font-size: 14px; font-weight: 400; color: var(--muted); }
-.biglabel__value--sm { font-size: 15px; }
-.biglabel__note { padding: 16px 22px 18px; }
-.biglabel .hero__lede { margin: 0; padding: 0; border: 0; max-width: 74ch; font-size: clamp(15px, 1.3vw, 17px); }
-.biglabel__code { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 28px; padding: 18px 22px; }
-.biglabel__barcode { position: relative; overflow: hidden; color: var(--ink); }
-.biglabel__barcode .barcode { height: 66px; }
-.biglabel__center { margin: 6px 0 0; text-align: center; letter-spacing: 0.3em; }
+.biglabel__barcode { position: relative; overflow: hidden; padding: 16px 22px 10px; color: var(--ink); }
+.biglabel__barcode .barcode { height: clamp(40px, 6.75vh, 54px); }
+.biglabel__code { display: grid; margin: 6px 0 0; text-align: center; letter-spacing: 0.3em; }
+.biglabel__code span { grid-area: 1 / 1; transition: opacity 160ms ease; }
+.biglabel__code span + span { opacity: 0; letter-spacing: 0.1em; color: var(--accent-text); }
 .biglabel__laser {
   position: absolute; left: 0; top: 0; bottom: 22px; width: 100%;
   border-left: 3px solid var(--accent); box-shadow: -10px 0 16px -6px var(--accent);
   opacity: 0;
-  animation: laser-pass 650ms var(--ease-in-out) 2850ms;
+  animation: laser-pass 650ms var(--ease-in-out) 3150ms;
 }
 @keyframes laser-pass {
   0% { opacity: 1; transform: translateX(0); }
   88% { opacity: 1; }
   100% { opacity: 0; transform: translateX(100%); }
 }
-.biglabel .hero__cta { margin: 0; justify-content: flex-end; }
-.biglabel__foot {
-  padding: 11px 22px; background: var(--accent); color: var(--accent-ink); text-align: center; border-radius: 0 0 8px 8px;
-  font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
-}
+.biglabel .hero__cta { flex: 1; flex-direction: column; flex-wrap: nowrap; justify-content: center; margin: 0; padding: clamp(14px, 2.2vh, 18px) 22px; }
+.biglabel .hero__cta .btn { width: 100%; }
 .biglabel__stamp {
-  position: absolute; z-index: 3; right: 24%; top: -20px;
+  position: absolute; z-index: 3; left: 40%; top: 16px;
   padding: 6px 14px; border: 3px solid var(--accent); border-radius: 6px;
   background: var(--label-bg);
   color: var(--accent-text);
@@ -818,8 +830,18 @@ html[data-intro='playing'] .hero-floor { animation-play-state: paused; }
   to { opacity: 1; transform: rotate(-8deg) scale(1); }
 }
 
+/* Hover: the stub lifts and its barcode gets scanned */
+@media (hover: hover) {
+  .biglabel__stub:hover { transform: translate(16px, 4px) rotate(1.6deg); box-shadow: 13px 13px 0 var(--accent); }
+  /* laser-pass stays first in the list, or it would replay when the pointer leaves */
+  .biglabel__stub:hover .biglabel__laser { animation: laser-pass 650ms var(--ease-in-out) 3150ms, stub-scan 560ms var(--ease-in-out) 2 alternate; }
+  .biglabel__stub:hover .biglabel__code span { opacity: 0; transition-delay: 620ms; }
+  .biglabel__stub:hover .biglabel__code span + span { opacity: 1; transition-delay: 700ms; }
+}
+@keyframes stub-scan { from { opacity: 1; transform: translateX(0); } to { opacity: 1; transform: translateX(99%); } }
+
 /* Numbers strip follows the label */
-.hero .tally { width: 100%; }
+.hero .tally { width: 100%; margin-top: 64px; }
 .tally__cell { animation: rise-in 600ms var(--ease) backwards; }
 .tally__cell:nth-child(1) { animation-delay: 3650ms; }
 .tally__cell:nth-child(2) { animation-delay: 3700ms; }
@@ -832,6 +854,7 @@ html[data-intro='playing'] .hero__eyebrow,
 html[data-intro='playing'] .printer,
 html[data-intro='playing'] .printer *,
 html[data-intro='playing'] .biglabel,
+html[data-intro='playing'] .biglabel__stub,
 html[data-intro='playing'] .biglabel__laser,
 html[data-intro='playing'] .biglabel__stamp,
 html[data-intro='playing'] .tally__cell { animation-play-state: paused; }
@@ -851,13 +874,26 @@ html[data-intro='playing'] .tally__cell { animation-play-state: paused; }
 }
 
 @media (max-width: 760px) {
-  .biglabel__split,
-  .biglabel__code { grid-template-columns: minmax(0, 1fr); }
-  .biglabel__split > div + div { border-left: 0; border-top: 1.5px solid var(--line-strong); }
-  .biglabel .hero__cta { justify-content: stretch; }
-  .biglabel .hero__cta .btn { width: 100%; }
-  .biglabel__ref { display: none; }
-  .biglabel__stamp { right: 12px; top: -30px; padding: 4px 10px; font-size: 14px; }
+  .biglabel { grid-template-columns: minmax(0, 1fr); }
+  .biglabel__piece { box-shadow: 7px 7px 0 var(--line-strong); }
+  .biglabel__body { border-right: var(--bw) solid var(--line-strong); border-bottom: 3px dashed var(--line-strong); border-radius: var(--r-card) var(--r-card) 0 0; }
+  .biglabel__stub {
+    border-left: var(--bw) solid var(--line-strong); border-top: 3px dashed var(--line-strong); border-radius: 0 0 var(--r-card) var(--r-card);
+    transform: translate(3px, 18px) rotate(2deg);
+  }
+  .biglabel__head { padding: 12px 20px; }
+  .biglabel__priority { width: 46px; height: 46px; font-size: 21px; }
+  .biglabel__main { padding: 20px 20px 22px; }
+  .biglabel .hero__title { font-size: clamp(34px, 10.2vw, 48px); }
+  .biglabel__pitch { font-size: 20px; margin-top: 14px; }
+  /* Buttons first: right under the headline, above the address */
+  .biglabel .hero__cta { order: -1; border-top: 0; padding: 18px 22px 20px; }
+  .biglabel__addr:first-child { border-top: 1.5px solid var(--line-strong); }
+  .biglabel__stamp { left: auto; right: 10px; top: -10px; padding: 3px 9px; font-size: 13px; }
+  .printer { width: 34px; right: -14px; padding: 14px 0 14px 8px; box-shadow: none; }
+  .printer__brand { display: none; }
+  .hero .tally { margin-top: 72px; }
+  .scroll-cue { visibility: hidden; } /* would cover the buttons; the cut-off label already says scroll */
 }
 
 /* ==========================================================================
@@ -1003,17 +1039,9 @@ html[data-intro='playing'] .nav__play::after { animation-play-state: paused; }
 
 /* ==========================================================================
    Print stage: while the label prints, only the background floor and the
-   printer are on screen. The printer docks at the top of the viewport; when
-   the print is done the label settles into place and the site assembles.
+   printer are on screen. When the print is done the site assembles around it.
    Times are from the dock door starting to roll up (data-intro="reveal").
    ========================================================================== */
-
-/* Dock: lift the hero content so the printer sits at the top edge, then settle */
-.hero__inner { animation: hero-dock 3400ms backwards; }
-@keyframes hero-dock {
-  0%, 85% { transform: translateY(var(--dock, 0px)); animation-timing-function: var(--ease-in-out); }
-  100% { transform: none; }
-}
 
 /* Site assembles after the print */
 .nav { animation: nav-in 450ms var(--ease) backwards 3200ms; }
@@ -1028,7 +1056,6 @@ html[data-deeplink] .rail,
 html[data-deeplink] main > :not(.hero),
 html[data-deeplink] .footer { animation: none; }
 
-html[data-intro='playing'] .hero__inner,
 html[data-intro='playing'] .nav,
 html[data-intro='playing'] .rail,
 html[data-intro='playing'] main > :not(.hero),
