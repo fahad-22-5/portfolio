@@ -74,11 +74,11 @@ export const experiences = [
 // Forward deployed work. The first entry is the featured one.
 // Clients are described, never named.
 // geo turns the globe; without one a report counts as home ground.
-export const fieldHome = { name: 'NOIDA', lat: 28.5, lon: 77.4 };
+export const fieldHome = { name: 'NOIDA', country: 'india', lat: 28.5, lon: 77.4 };
 export const fieldReports = [
   {
     place: 'Madrid, Spain',
-    geo: { name: 'MADRID', lat: 40.4, lon: -3.7 },
+    geo: { name: 'MADRID', country: 'spain', lat: 40.4, lon: -3.7 },
     mode: 'On-site',
     client: 'European last-mile logistics',
     stat: '2.5 mo',
@@ -103,7 +103,7 @@ export const fieldReports = [
   },
   {
     place: 'Riyadh, Saudi Arabia',
-    geo: { name: 'RIYADH', lat: 24.7, lon: 46.7 },
+    geo: { name: 'RIYADH', country: 'saudi', lat: 24.7, lon: 46.7 },
     mode: 'Remote',
     client: 'Leading Middle Eastern apparel brand',
     report: [

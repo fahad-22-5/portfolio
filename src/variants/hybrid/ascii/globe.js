@@ -1,6 +1,6 @@
 // A turning Earth in characters, with pins and a flight path from home.
 import { DIM, INK, HOT } from './AsciiCanvas';
-import { INDIA, within } from './places';
+import { INDIA, SPAIN, SAUDI, within } from './places';
 
 const RAD = Math.PI / 180;
 
@@ -69,9 +69,21 @@ export function distanceKm(a, b) {
   return Math.acos(Math.min(1, p[0] * q[0] + p[1] * q[1] + p[2] * q[2])) * 6371;
 }
 
-// live: { pins: [{ name, lat, lon }], home: pin, to: pin | null }
+// Countries that light up when their pin is the destination. The name goes out at sea
+// (`sea`, ending there when `before`) so it does not cover the country.
+const COUNTRIES = {
+  india: { shape: INDIA, name: 'INDIA', sea: { lat: 12, lon: 85 } },
+  spain: { shape: SPAIN, name: 'SPAIN', sea: { lat: 40, lon: -10 }, before: true },
+  saudi: { shape: SAUDI, name: 'SAUDI ARABIA', sea: { lat: 9, lon: 54 } },
+};
+Object.values(COUNTRIES).forEach((c) => {
+  const lons = c.shape.flat().map((p) => p[0]); const lats = c.shape.flat().map((p) => p[1]);
+  c.box = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)];
+});
+
+// live: { pins: [{ name, country, lat, lon }], home: pin, to: pin | null }
 export const globe = () => {
-  let lon = 20; let lat = 18; let ready = false; let lit = 0;
+  let lon = 20; let lat = 18; let ready = false; const lit = {};
   return (g, { t, dt, live, still, drag }) => {
     const { pins = [], home, to } = live;
     if (to) {
@@ -87,9 +99,19 @@ export const globe = () => {
     const P0 = lat * RAD;
     const cl = Math.cos(L0); const sl = Math.sin(L0); const cp = Math.cos(P0); const sp = Math.sin(P0);
     const toView = ([x, y, z]) => { const x1 = x * cl - z * sl; const z1 = x * sl + z * cl; return [x1, y * cp - z1 * sp, y * sp + z1 * cp]; };
-    // At home, the whole country lights up, spreading out from the pin.
-    const atHome = Boolean(home) && to === home;
-    lit = still ? Number(atHome) : Math.min(1, Math.max(0, lit + (atHome ? dt : -dt) / 0.6));
+    // The destination's whole country lights up, spreading out from the pin.
+    const glow = [];
+    pins.forEach((pin) => {
+      const c = COUNTRIES[pin.country];
+      if (!c) return;
+      const was = lit[pin.country] || 0;
+      const now = still ? Number(pin === to) : Math.min(1, Math.max(0, was + (pin === to ? dt : -dt) / 0.6));
+      lit[pin.country] = now;
+      const [w, e, s, n] = c.box;
+      if (now > 0) glow.push({ ...c, pin, reach: now * Math.hypot(e - w, n - s) });
+    });
+    const red = (lo, la) => glow.some(({ box: [w, e, s, n], shape, pin, reach }) => lo > w && lo < e && la > s && la < n
+      && Math.hypot(lo - pin.lon, la - pin.lat) < reach && within(shape, lo, la));
     const R = Math.min(0.88, (g.cols * g.cw * 0.88) / (g.rows * g.ch));
 
     for (let row = 0; row < g.rows; row += 1) {
@@ -102,9 +124,8 @@ export const globe = () => {
         const la = Math.asin(y1) / RAD; const lo = Math.atan2(x * cl + z1 * sl, -x * sl + z1 * cl) / RAD;
         const land = isLand(la, lo);
         const light = Math.max(0, -0.42 * x + 0.5 * y + 0.76 * z);
-        if (lit > 0 && lo > 67 && lo < 98 && la > 7 && la < 38 && Math.hypot(lo - home.lon, la - home.lat) < lit * 24 && within(INDIA, lo, la)) {
-          g.put(col, row, '#', HOT);
-        } else if (land) g.shade(col, row, 0.3 + 0.75 * light, INK);
+        if (red(lo, la)) g.put(col, row, '#', HOT);
+        else if (land) g.shade(col, row, 0.3 + 0.75 * light, INK);
         else if (r2 > 0.93) g.put(col, row, ':', DIM);
         else if ((col + row * 2) % 4 === 0) g.put(col, row, light > 0.55 ? '.' : "'", DIM);
       }
@@ -119,9 +140,10 @@ export const globe = () => {
         const v = toView([a[0] * p + b[0] * q, a[1] * p + b[1] * q, a[2] * p + b[2] * q]);
         return v[2] > -0.05 ? g.fromUnit(v[0] * up * R, v[1] * up * R) : null;
       };
-      for (let i = 0; i <= 60; i += 1) { const c = at(i / 60); if (c && i % 2 === 0) g.put(c[0], c[1], '*', HOT); }
+      const onRed = ([x, y]) => g.glyph[y * g.cols + x] === '#' && g.tone[y * g.cols + x] === HOT;
+      for (let i = 0; i <= 60; i += 2) { const c = at(i / 60); if (c && !onRed(c)) g.put(c[0], c[1], '*', HOT); }
       const c = at(still ? 0.5 : (t * 0.28) % 1);
-      if (c) { g.put(c[0] - 1, c[1], '[', HOT); g.put(c[0], c[1], '#', HOT); g.put(c[0] + 1, c[1], ']', HOT); }
+      if (c && !onRed(c)) { g.put(c[0] - 1, c[1], '[', HOT); g.put(c[0], c[1], '#', HOT); g.put(c[0] + 1, c[1], ']', HOT); }
     }
 
     pins.forEach((pin) => {
@@ -129,13 +151,14 @@ export const globe = () => {
       if (v[2] < 0.08) return;
       const [x, y] = g.fromUnit(v[0] * R, v[1] * R);
       const active = pin === to;
-      const tone = pin === home && lit > 0.3 ? INK : HOT; // cream on the red country
+      const country = lit[pin.country] > 0.3 && COUNTRIES[pin.country];
+      const tone = country ? INK : HOT; // cream on the red country
       g.put(x, y, active && !still && Math.floor(t * 2.5) % 2 ? 'O' : '@', tone);
-      if (pin === home && lit > 0.3) {
-        // Named out at sea so the label does not cover the country.
-        const sea = toView(vec({ lat: 12, lon: 85 }));
+      if (country) {
+        const label = ` ${country.name} `;
+        const sea = toView(vec(country.sea));
         const [sx, sy] = g.fromUnit(sea[0] * R, sea[1] * R);
-        if (sea[2] > 0.08) g.text(sx, sy, ' INDIA ', HOT);
+        if (sea[2] > 0.08) g.text(country.before ? sx - label.length : sx, sy, label, HOT);
       } else if (active || pin === home) {
         const left = x + pin.name.length + 3 > g.cols;
         g.text(left ? x - pin.name.length - 2 : x + 1, y, ` ${pin.name} `, tone);
