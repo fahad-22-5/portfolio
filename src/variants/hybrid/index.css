@@ -406,6 +406,9 @@ strong { font-weight: 650; color: var(--ink); }
   object-fit: cover; object-position: 50% 30%;
   background: #121212; border: var(--bw) solid #121212; border-radius: var(--r-ctl);
 }
+.idcard__flip { position: relative; display: block; width: calc(100% - 36px); margin: 18px; border-radius: var(--r-ctl); overflow: hidden; }
+.idcard__flip .idcard__photo { width: 100%; margin: 0; }
+.idcard__flip .ascii { --ascii-bg: #121212; --ascii-dim: #6f6b5f; --ascii-ink: #eeebe2; --ascii-hot: #ff5b4f; --ascii-paper: 0; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .idcard__name { padding: 0 18px; font-size: 26px; font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; line-height: 1.1; }
 .idcard__role { padding: 2px 18px 0; color: #5a5548; font-weight: 650; font-size: 15px; }
 .idcard__code { margin: 16px 18px 18px; padding: 8px 10px 6px; border: var(--bw) solid #121212; border-radius: var(--r-ctl); color: #121212; }
@@ -585,7 +588,6 @@ a.card:active { transform: translate(1px, 1px); box-shadow: none; }
 /* Lists inside a block follow it in, always with the same step. --n is the index */
 .route__stop.is-visible .route__bullets li,
 .module.is-visible .tile,
-.field-lead.is-visible .field-report > div,
 .field-card.is-visible .field-report > div,
 .about__body.is-visible .facts > div,
 .about__body.is-visible .edu li,
@@ -1159,7 +1161,12 @@ html[data-intro='playing'] .footer { animation-play-state: paused; }
 /* ==========================================================================
    Field work: deployments as field reports, then the loop they follow
    ========================================================================== */
-.field-lead { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: stretch; }
+.field-map { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+.field-map__reports { display: grid; gap: 32px; }
+.field-map__reports > .card + .card { margin-top: -16px; }
+.field-map__globe { position: sticky; top: 108px; }
+.field-map__globe .ascii { width: 100%; aspect-ratio: 1; }
+.field-map__globe .meta { justify-content: center; margin-top: 14px; }
 .field-report { margin-top: 20px; }
 .field-report > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 16px; padding: 14px 0; border-top: 1px solid var(--line-2); }
 .field-report dt { padding-top: 3px; font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
@@ -1167,10 +1174,9 @@ html[data-intro='playing'] .footer { animation-play-state: paused; }
 .field-report > div:last-child dt { color: var(--accent-text); }
 .field-report > div:last-child dd { color: var(--ink); font-weight: 600; }
 
-.field-ticket { position: relative; display: flex; flex-direction: column; justify-content: center; padding: clamp(22px, 3vw, 36px); background: var(--inset); border: var(--bw) dashed var(--line-2); border-radius: var(--r-ctl); }
-.field-ticket__k { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.field-ticket__stat { margin-top: 12px; font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: clamp(54px, 6.4vw, 86px); line-height: 0.9; letter-spacing: -0.04em; color: var(--accent-text); white-space: nowrap; }
-.field-ticket__label { margin: 14px 0 22px; max-width: 30ch; color: var(--ink-2); }
+.field-ticket { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-bottom: 18px; padding: 20px 24px; background: var(--inset); border: var(--bw) dashed var(--line-2); border-radius: var(--r-ctl); }
+.field-ticket__stat { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; font-size: clamp(44px, 5vw, 64px); line-height: 0.95; letter-spacing: -0.04em; color: var(--accent-text); white-space: nowrap; }
+.field-ticket__label { flex: 1 1 200px; max-width: 30ch; color: var(--ink-2); font-size: 16px; }
 .field-ticket__stamp {
   position: absolute; right: 18px; top: -16px; padding: 4px 14px;
   border: 3px solid var(--accent); border-radius: var(--r-ctl); background: var(--label-bg); color: var(--accent-text);
@@ -1180,8 +1186,7 @@ html[data-intro='playing'] .footer { animation-play-state: paused; }
 .field-lead.is-visible .field-ticket__stamp { animation: field-stamp 320ms var(--ease) backwards 700ms; }
 @keyframes field-stamp { from { opacity: 0; transform: rotate(-14deg) scale(1.6); } }
 
-.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
-.field-card { display: flex; flex-direction: column; }
+.field-card { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
 .field-card__title { margin-top: 14px; font-family: var(--font-display); font-weight: 750; font-size: clamp(24px, 2.4vw, 30px); letter-spacing: -0.015em; line-height: 1.15; }
 .field-card .field-report { margin-bottom: 18px; }
 .field-card .chips { margin-top: auto; }
@@ -1192,7 +1197,8 @@ html[data-intro='playing'] .footer { animation-play-state: paused; }
 .field-loop__stop p { margin-top: 8px; font-size: 15px; color: var(--ink-2); }
 
 @media (max-width: 900px) {
-  .field-lead, .field-grid { grid-template-columns: minmax(0, 1fr); }
+  .field-map { grid-template-columns: minmax(0, 1fr); }
+  .field-map__globe { position: static; order: -1; width: min(420px, 100%); margin: 0 auto; }
   /* The loop turns into a vertical route */
   .field-loop { grid-template-columns: minmax(0, 1fr); }
   .field-loop__stop { padding: 0 0 28px 28px; border-top: 0; border-left: 2px solid var(--line-strong); margin-left: 7px; }
@@ -1201,4 +1207,37 @@ html[data-intro='playing'] .footer { animation-play-state: paused; }
 }
 @media (max-width: 560px) {
   .field-report > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+
+/* ==========================================================================
+   Text art: scenes drawn in characters (ascii/). Colours are read from here.
+   ========================================================================== */
+.ascii { display: block; --ascii-dim: var(--muted); --ascii-ink: var(--ink); --ascii-hot: var(--accent-text); }
+:root { --ascii-paper: 0; }
+:root[data-theme='light'] { --ascii-paper: 1; } /* dark ink: denser characters read as shadow */
+.ascii--drag { cursor: grab; touch-action: pan-y; }
+.ascii--drag:active { cursor: grabbing; }
+
+/* Skills: one object per module, beside its tiles */
+.module__body { display: grid; grid-template-columns: minmax(0, 1fr) 148px; gap: 16px; align-items: center; }
+.module__art { width: 148px; height: 132px; }
+
+/* Off shift: the cup stands on the card's top edge */
+.offshift__card--play { position: relative; }
+.offshift__cup { position: absolute; right: 6px; bottom: 100%; width: 168px; height: 138px; margin-bottom: -7px; pointer-events: none; }
+
+/* Dispatch: cream box, black tape and label, on the red panel */
+.contact .contact__parcel { --ascii-dim: rgba(18, 18, 18, 0.55); --ascii-ink: #fffdf6; --ascii-hot: #121212; --ascii-paper: 0; width: 100%; height: 270px; margin-top: 28px; }
+
+/* Headings resolving out of characters */
+.scr__word { white-space: nowrap; }
+.scr__c { position: relative; color: transparent; }
+.scr__c::before { content: attr(data-g); position: absolute; left: 50%; top: 0; transform: translateX(-50%); font-family: var(--font-mono); font-weight: 600; font-size: 0.86em; line-height: inherit; color: var(--accent-text); }
+.contact .scr__c::before { color: #121212; }
+
+@media (max-width: 560px) {
+  .module__body { grid-template-columns: minmax(0, 1fr); }
+  .module__art { justify-self: center; }
+  .contact .contact__parcel { height: 220px; }
+  .offshift { margin-top: 112px; } /* headroom for the steam */
 }

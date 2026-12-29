@@ -1,13 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import SectionHead from './SectionHead';
+import BadgePhoto from './BadgePhoto';
 import Barcode from './Barcode';
 import Arrow from './Arrow';
+import AsciiCanvas from '../ascii/AsciiCanvas';
+import { cup } from '../ascii/solids';
 import useReveal from '../useReveal';
 import { highlights, education, offShift } from '../data';
 import { trackEvent } from '../../../utils/analytics';
 
 export default function About() {
   const ref = useReveal();
+  const [brewing, setBrewing] = useState(false);
   return (
     <section className="section" id="about" ref={ref}>
       <div className="container">
@@ -20,7 +24,7 @@ export default function About() {
                 <span>Staff badge</span>
                 <span>Noida · IN</span>
               </div>
-              <img className="idcard__photo" src="/images/fahad-badge.jpg" alt="Fahad Eqbal Hashmi on a rooftop above Madrid at night" width="960" height="720" loading="lazy" decoding="async" />
+              <BadgePhoto src="/images/fahad-badge.jpg" alt="Fahad Eqbal Hashmi on a rooftop above Madrid at night" width="960" height="720" loading="lazy" decoding="async" />
               <p className="idcard__name">Fahad Eqbal Hashmi</p>
               <p className="idcard__role">Software Engineer · Noida, India</p>
               <div className="idcard__code"><Barcode value="FAHAD-EQBAL-HASHMI" height={40} /></div>
@@ -89,7 +93,12 @@ export default function About() {
                   style={{ '--i': i }}
                   href={f.play.url}
                   onClick={() => trackEvent('cafe_opened', { from: 'caffeine_powered' })}
+                  onPointerEnter={() => setBrewing(true)}
+                  onPointerLeave={() => setBrewing(false)}
+                  onFocus={() => setBrewing(true)}
+                  onBlur={() => setBrewing(false)}
                 >
+                  <AsciiCanvas className="offshift__cup" scene={cup} live={{ on: brewing }} size={6.5} />
                   <span className="offshift__top meta">{number}<span className="pill pill--accent">{f.play.note}</span></span>
                   <h4 className="card__title">{f.title}</h4>
                   <p>{f.desc}</p>

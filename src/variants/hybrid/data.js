@@ -73,9 +73,12 @@ export const experiences = [
 
 // Forward deployed work. The first entry is the featured one.
 // Clients are described, never named.
+// geo turns the globe; without one a report counts as home ground.
+export const fieldHome = { name: 'NOIDA', lat: 28.5, lon: 77.4 };
 export const fieldReports = [
   {
     place: 'Madrid, Spain',
+    geo: { name: 'MADRID', lat: 40.4, lon: -3.7 },
     mode: 'On-site',
     client: 'European last-mile logistics',
     stat: '2.5 mo',
@@ -100,6 +103,7 @@ export const fieldReports = [
   },
   {
     place: 'Riyadh, Saudi Arabia',
+    geo: { name: 'RIYADH', lat: 24.7, lon: 46.7 },
     mode: 'Remote',
     client: 'Leading Middle Eastern apparel brand',
     report: [
@@ -119,11 +123,12 @@ export const deployLoop = [
   { title: 'Stay on', desc: 'Debug live issues and ship fixes after handover.' },
 ];
 
+// `art` names the object from ascii/solids.js that turns in the module's corner.
 export const skillBins = [
-  { bin: 'A', title: 'Backend Core', skills: ['.NET', 'C#', 'RabbitMQ', 'Windows Services', 'RESTful APIs', 'API Design', 'Unit Testing', 'OOPs'] },
-  { bin: 'B', title: 'Data & Storage', skills: ['SQL Server', 'MySQL', 'Stored Procedures', 'Database Design', 'NoSQL'] },
-  { bin: 'C', title: 'Shipping to Production', skills: ['On-site deployment', 'SIT & UAT', 'Live debugging', 'Walkthroughs & demos', 'Client training', 'Stakeholder coordination', 'Documentation', 'Post-go-live support'] },
-  { bin: 'D', title: 'AI, Tools & Cloud', skills: ['Claude Code', 'Codex', 'Cursor', 'Antigravity', 'RAG', 'LLMs & AI Agents', 'Vector search', 'AWS', 'GCP', 'Git · GitHub · Bitbucket'] },
+  { bin: 'A', title: 'Backend Core', art: 'server', skills: ['.NET', 'C#', 'RabbitMQ', 'Windows Services', 'RESTful APIs', 'API Design', 'Unit Testing', 'OOPs'] },
+  { bin: 'B', title: 'Data & Storage', art: 'database', skills: ['SQL Server', 'MySQL', 'Stored Procedures', 'Database Design', 'NoSQL'] },
+  { bin: 'C', title: 'Shipping to Production', art: 'conveyor', skills: ['On-site deployment', 'SIT & UAT', 'Live debugging', 'Walkthroughs & demos', 'Client training', 'Stakeholder coordination', 'Documentation', 'Post-go-live support'] },
+  { bin: 'D', title: 'AI, Tools & Cloud', art: 'orb', skills: ['Claude Code', 'Codex', 'Cursor', 'Antigravity', 'RAG', 'LLMs & AI Agents', 'Vector search', 'AWS', 'GCP', 'Git · GitHub · Bitbucket'] },
 ];
 
 export const softSkills = [

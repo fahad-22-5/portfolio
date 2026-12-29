@@ -1,4 +1,7 @@
 import React, { useState } from 'react';
+import AsciiCanvas from '../ascii/AsciiCanvas';
+import { parcel } from '../ascii/solids';
+import Scramble from '../ascii/Scramble';
 import useReveal from '../useReveal';
 import { profile } from '../data';
 import { trackEvent } from '../../../utils/analytics';
@@ -44,7 +47,7 @@ export default function Contact() {
       <div className="container contact__grid">
         <div className="contact__intro reveal">
           <p className="contact__rule"><span>07</span><span>Dispatch</span></p>
-          <h2 className="contact__title">Let's ship <span className="contact__title-em">something.</span></h2>
+          <h2 className="contact__title"><Scramble text="Let's ship" /> <span className="contact__title-em"><Scramble text="something." delay={480} /></span></h2>
           <p className="contact__lede">
             Got a system to build, a rollout that has to land, or a gnarly throughput problem? Send it over.
           </p>
@@ -68,6 +71,13 @@ export default function Contact() {
               </a>
             </li>
           </ul>
+          <AsciiCanvas
+            className="contact__parcel"
+            scene={parcel}
+            live={{ stage: status === 'sending' || status === 'sent' ? status : 'idle' }}
+            size={9}
+            draggable
+          />
         </div>
 
         <form className="form reveal" onSubmit={handleSubmit}>

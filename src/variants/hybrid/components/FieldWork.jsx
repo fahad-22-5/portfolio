@@ -1,7 +1,11 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import SectionHead from './SectionHead';
+import AsciiCanvas from '../ascii/AsciiCanvas';
+import { globe, distanceKm } from '../ascii/globe';
 import useReveal from '../useReveal';
-import { fieldReports, deployLoop } from '../data';
+import { fieldReports, fieldHome, deployLoop } from '../data';
+
+const PINS = [fieldHome, ...fieldReports.filter((f) => f.geo).map((f) => f.geo)];
 
 function Report({ rows }) {
   return (
@@ -16,11 +20,33 @@ function Report({ rows }) {
   );
 }
 
-// Forward deployed work: one featured go-live, the other deployments as cards,
-// then the loop every deployment follows.
+// Forward deployed work: each deployment as a field report next to a globe that
+// turns to wherever the report you are reading (or pointing at) happened.
 export default function FieldWork() {
   const ref = useReveal();
-  const [lead, ...others] = fieldReports;
+  const listRef = useRef(null);
+  const [reading, setReading] = useState(0);
+  const [pointed, setPointed] = useState(null);
+
+  useEffect(() => {
+    const cards = [...listRef.current.children];
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+    // On small screens the globe sits above the reports, so it tours them by itself.
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+      const id = setInterval(() => setReading((r) => (r + 1) % cards.length), 5000);
+      return () => clearInterval(id);
+    }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) setReading(cards.indexOf(e.target)); });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    cards.forEach((c) => io.observe(c));
+    return () => io.disconnect();
+  }, []);
+
+  const to = fieldReports[pointed ?? reading].geo || fieldHome;
+  const km = Math.round(distanceKm(fieldHome, to) / 10) * 10;
+
   return (
     <section className="section" id="field" ref={ref}>
       <div className="container">
@@ -28,40 +54,42 @@ export default function FieldWork() {
           Writing the code is half of it. The other half is standing next to the people who run it until it works.
         </SectionHead>
 
-        <article className="panel field-lead reveal">
-          <div>
-            <p className="meta">
-              <span className="pill pill--accent">{lead.mode}</span>
-              <span>{lead.client}</span>
-            </p>
-            <h3 className="panel__title">{lead.place}</h3>
-            <Report rows={lead.report} />
+        <div className="field-map">
+          <div className="field-map__reports" ref={listRef}>
+            {fieldReports.map((f, i) => (
+              <article
+                className={`${f.stat ? 'panel field-lead' : 'card'} field-card reveal`}
+                key={f.place}
+                onMouseEnter={() => setPointed(i)}
+                onMouseLeave={() => setPointed(null)}
+              >
+                <p className="meta">
+                  <span className={`pill ${f.stat ? 'pill--accent' : ''}`}>{f.mode}</span>
+                  <span>{f.client}</span>
+                </p>
+                <h3 className={f.stat ? 'panel__title' : 'field-card__title'}>{f.place}</h3>
+                <Report rows={f.report} />
+                {f.stat && (
+                  <div className="field-ticket">
+                    <span className="field-ticket__stamp" aria-hidden="true">Live</span>
+                    <p className="field-ticket__stat">{f.stat}</p>
+                    <p className="field-ticket__label">{f.statLabel}</p>
+                  </div>
+                )}
+                <ul className="chips">
+                  {f.tags.map((t) => <li className="chip" key={t}>{t}</li>)}
+                </ul>
+              </article>
+            ))}
           </div>
-          <div className="field-ticket">
-            <span className="field-ticket__stamp" aria-hidden="true">Live</span>
-            <p className="field-ticket__k">Time on the floor</p>
-            <p className="field-ticket__stat">{lead.stat}</p>
-            <p className="field-ticket__label">{lead.statLabel}</p>
-            <ul className="chips">
-              {lead.tags.map((t) => <li className="chip" key={t}>{t}</li>)}
-            </ul>
-          </div>
-        </article>
 
-        <div className="field-grid">
-          {others.map((f, i) => (
-            <article className="card field-card reveal" key={f.place} style={{ '--i': i }}>
-              <p className="meta">
-                <span className="pill">{f.mode}</span>
-                <span>{f.client}</span>
-              </p>
-              <h3 className="field-card__title">{f.place}</h3>
-              <Report rows={f.report} />
-              <ul className="chips">
-                {f.tags.map((t) => <li className="chip" key={t}>{t}</li>)}
-              </ul>
-            </article>
-          ))}
+          <figure className="field-map__globe reveal">
+            <AsciiCanvas scene={globe} live={{ pins: PINS, home: fieldHome, to }} size={9} draggable />
+            <figcaption className="meta">
+              <span className="pill">{fieldHome.name}</span>
+              {km > 0 ? <span>→ {to.name} · {km.toLocaleString('en-US')} km from my desk</span> : <span>Home ground</span>}
+            </figcaption>
+          </figure>
         </div>
 
         <h3 className="sub reveal">How I run a deployment</h3>
