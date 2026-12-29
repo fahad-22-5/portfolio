@@ -87,7 +87,7 @@ export default function FieldWork() {
             <AsciiCanvas scene={globe} live={{ pins: PINS, home: fieldHome, to }} size={9} draggable />
             <figcaption className="meta">
               <span className="pill">{fieldHome.name}</span>
-              {km > 0 ? <span>→ {to.name} · {km.toLocaleString('en-US')} km from my desk</span> : <span>Home ground</span>}
+              {km > 0 ? <span>→ {to.name} · {km.toLocaleString('en-US')} km from my desk</span> : <span>India · home ground</span>}
             </figcaption>
           </figure>
         </div>

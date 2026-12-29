@@ -1,17 +1,15 @@
-import React, { useState } from 'react';
+import React from 'react';
 import SectionHead from './SectionHead';
 import BadgePhoto from './BadgePhoto';
 import Barcode from './Barcode';
 import Arrow from './Arrow';
-import AsciiCanvas from '../ascii/AsciiCanvas';
-import { cup } from '../ascii/solids';
+import StudyAbroad from './StudyAbroad';
 import useReveal from '../useReveal';
 import { highlights, education, offShift } from '../data';
 import { trackEvent } from '../../../utils/analytics';
 
 export default function About() {
   const ref = useReveal();
-  const [brewing, setBrewing] = useState(false);
   return (
     <section className="section" id="about" ref={ref}>
       <div className="container">
@@ -72,8 +70,9 @@ export default function About() {
                   <span className="edu__period">{e.period}</span>
                   <div>
                     <p className="edu__school">{e.school}</p>
-                    <p className="edu__detail">{e.detail}</p>
+                    {e.detail && <p className="edu__detail">{e.detail}</p>}
                   </div>
+                  {e.places && <StudyAbroad places={e.places} />}
                 </li>
               ))}
             </ul>
@@ -93,12 +92,7 @@ export default function About() {
                   style={{ '--i': i }}
                   href={f.play.url}
                   onClick={() => trackEvent('cafe_opened', { from: 'caffeine_powered' })}
-                  onPointerEnter={() => setBrewing(true)}
-                  onPointerLeave={() => setBrewing(false)}
-                  onFocus={() => setBrewing(true)}
-                  onBlur={() => setBrewing(false)}
                 >
-                  <AsciiCanvas className="offshift__cup" scene={cup} live={{ on: brewing }} size={6.5} />
                   <span className="offshift__top meta">{number}<span className="pill pill--accent">{f.play.note}</span></span>
                   <h4 className="card__title">{f.title}</h4>
                   <p>{f.desc}</p>

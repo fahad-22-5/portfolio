@@ -426,8 +426,8 @@ strong { font-weight: 650; color: var(--ink); }
 .facts dd { margin-top: 4px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.02em; color: var(--muted); }
 
 .sub { margin: 44px 0 14px; font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text); }
-.edu li { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
-.edu li:last-child { border-bottom: 1px solid var(--line); }
+.edu > li { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
+.edu > li:last-child { border-bottom: 1px solid var(--line); }
 .edu__period { padding-top: 3px; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .edu__school { font-weight: 650; }
 .edu__detail { font-size: 15px; color: var(--ink-2); }
@@ -590,7 +590,7 @@ a.card:active { transform: translate(1px, 1px); box-shadow: none; }
 .module.is-visible .tile,
 .field-card.is-visible .field-report > div,
 .about__body.is-visible .facts > div,
-.about__body.is-visible .edu li,
+.about__body.is-visible .edu > li,
 .contact__intro.is-visible .contact__links li { animation: rise-in-sm 450ms var(--ease) backwards; animation-delay: calc(160ms + var(--n, 0) * 40ms); }
 .route__stop.is-visible .chips { animation: rise-in-sm 450ms var(--ease) backwards 400ms; }
 
@@ -1114,7 +1114,7 @@ html[data-intro='playing'] .footer { animation-play-state: paused; }
   .tally__cell { padding-left: 0 !important; border-left: 0 !important; }
   .tally__cell + .tally__cell { border-top: 1px solid var(--line); }
   .facts > div:nth-child(even) { padding-left: 0; border-left: 0; }
-  .edu li { grid-template-columns: 1fr; gap: 4px; }
+  .edu > li { grid-template-columns: 1fr; gap: 4px; }
   .contact__links a { grid-template-columns: 1fr; gap: 2px; }
   .hero__cta .btn { width: 100%; }
   .label__ref { display: none; }
@@ -1218,16 +1218,11 @@ html[data-intro='playing'] .footer { animation-play-state: paused; }
 .ascii--drag { cursor: grab; touch-action: pan-y; }
 .ascii--drag:active { cursor: grabbing; }
 
-/* Skills: one object per module, beside its tiles */
-.module__body { display: grid; grid-template-columns: minmax(0, 1fr) 148px; gap: 16px; align-items: center; }
-.module__art { width: 148px; height: 132px; }
-
-/* Off shift: the cup stands on the card's top edge */
-.offshift__card--play { position: relative; }
-.offshift__cup { position: absolute; right: 6px; bottom: 100%; width: 168px; height: 138px; margin-bottom: -7px; pointer-events: none; }
-
-/* Dispatch: cream box, black tape and label, on the red panel */
-.contact .contact__parcel { --ascii-dim: rgba(18, 18, 18, 0.55); --ascii-ink: #fffdf6; --ascii-hot: #121212; --ascii-paper: 0; width: 100%; height: 270px; margin-top: 28px; }
+/* Study abroad: a map per country */
+.abroad { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.abroad__card { padding: 16px; }
+.abroad__map { width: 100%; height: 172px; margin-bottom: 14px; }
+.abroad__school { margin-top: 8px; font-weight: 650; }
 
 /* Headings resolving out of characters */
 .scr__word { white-space: nowrap; }
@@ -1236,8 +1231,5 @@ html[data-intro='playing'] .footer { animation-play-state: paused; }
 .contact .scr__c::before { color: #121212; }
 
 @media (max-width: 560px) {
-  .module__body { grid-template-columns: minmax(0, 1fr); }
-  .module__art { justify-self: center; }
-  .contact .contact__parcel { height: 220px; }
-  .offshift { margin-top: 112px; } /* headroom for the steam */
+  .abroad { grid-template-columns: minmax(0, 1fr); margin-top: 10px; }
 }

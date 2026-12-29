@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-import AsciiCanvas from '../ascii/AsciiCanvas';
-import { parcel } from '../ascii/solids';
 import Scramble from '../ascii/Scramble';
 import useReveal from '../useReveal';
 import { profile } from '../data';
@@ -71,13 +69,6 @@ export default function Contact() {
               </a>
             </li>
           </ul>
-          <AsciiCanvas
-            className="contact__parcel"
-            scene={parcel}
-            live={{ stage: status === 'sending' || status === 'sent' ? status : 'idle' }}
-            size={9}
-            draggable
-          />
         </div>
 
         <form className="form reveal" onSubmit={handleSubmit}>

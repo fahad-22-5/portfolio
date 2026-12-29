@@ -123,12 +123,11 @@ export const deployLoop = [
   { title: 'Stay on', desc: 'Debug live issues and ship fixes after handover.' },
 ];
 
-// `art` names the object from ascii/solids.js that turns in the module's corner.
 export const skillBins = [
-  { bin: 'A', title: 'Backend Core', art: 'server', skills: ['.NET', 'C#', 'RabbitMQ', 'Windows Services', 'RESTful APIs', 'API Design', 'Unit Testing', 'OOPs'] },
-  { bin: 'B', title: 'Data & Storage', art: 'database', skills: ['SQL Server', 'MySQL', 'Stored Procedures', 'Database Design', 'NoSQL'] },
-  { bin: 'C', title: 'Shipping to Production', art: 'conveyor', skills: ['On-site deployment', 'SIT & UAT', 'Live debugging', 'Walkthroughs & demos', 'Client training', 'Stakeholder coordination', 'Documentation', 'Post-go-live support'] },
-  { bin: 'D', title: 'AI, Tools & Cloud', art: 'orb', skills: ['Claude Code', 'Codex', 'Cursor', 'Antigravity', 'RAG', 'LLMs & AI Agents', 'Vector search', 'AWS', 'GCP', 'Git · GitHub · Bitbucket'] },
+  { bin: 'A', title: 'Backend Core', skills: ['.NET', 'C#', 'RabbitMQ', 'Windows Services', 'RESTful APIs', 'API Design', 'Unit Testing', 'OOPs'] },
+  { bin: 'B', title: 'Data & Storage', skills: ['SQL Server', 'MySQL', 'Stored Procedures', 'Database Design', 'NoSQL'] },
+  { bin: 'C', title: 'Shipping to Production', skills: ['On-site deployment', 'SIT & UAT', 'Live debugging', 'Walkthroughs & demos', 'Client training', 'Stakeholder coordination', 'Documentation', 'Post-go-live support'] },
+  { bin: 'D', title: 'AI, Tools & Cloud', skills: ['Claude Code', 'Codex', 'Cursor', 'Antigravity', 'RAG', 'LLMs & AI Agents', 'Vector search', 'AWS', 'GCP', 'Git · GitHub · Bitbucket'] },
 ];
 
 export const softSkills = [
@@ -168,7 +167,10 @@ export const highlights = [
 
 export const education = [
   { period: '2020 — 2024', school: 'Amity University, Noida', detail: 'B.Tech (Hons), Computer Science & Engineering · Minor in AI & Machine Learning' },
-  { period: 'Study abroad', school: 'International academic exposure', detail: 'Adelphi University (New York, USA) & Birkbeck, University of London (UK)' },
+  { period: 'Study abroad', school: 'International academic exposure', places: [
+    { map: 'usa', country: 'USA', city: 'New York', school: 'Adelphi University' },
+    { map: 'uk', country: 'UK', city: 'London', school: 'Birkbeck, University of London' },
+  ] },
   { period: 'Certifications', school: 'AWS Academy Graduate', detail: 'Elements of AI — University of Helsinki' },
 ];
 
