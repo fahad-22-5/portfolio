@@ -35,6 +35,15 @@
   #dot.on { width: 14px; height: 14px; margin: -7px 0 0 -7px; background: transparent; border: 2px solid var(--brass); }
   body.free #dot { display: none; }
 
+  body.pad #dot { display: block; }
+  body.pad canvas#view, body.pad.can-act canvas#view { cursor: none; }
+  /* The option a controller is on. A class, because :focus only shows while the browser window itself has the focus */
+  body.pad #menu :focus { outline: none; }
+  body.pad #menu .picked { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 9px rgba(233,189,104,.38); }
+  body.pad #menu .main.picked { background: #ffdc94; }
+  body.pad #menu .link.picked, body.pad #menu #folio.picked { background: var(--brass); color: var(--ink); outline-offset: 0; box-shadow: none; }
+  body.pad #menu .link.picked small { color: #3b3a2c; }
+
   #tip { position: absolute; left: 50%; top: 50%; transform: translate(-50%, 46px); padding: 7px 12px; border-radius: 8px; background: var(--panel);
          white-space: nowrap; opacity: 0; transition: opacity .1s; text-align: center; }
   #tip.on { opacity: 1; }
@@ -165,8 +174,10 @@
   :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   #menu [hidden] { display: none; }
   #sBack { margin-top: 28px; }
+  #padnote { min-height: 24px; margin: 22px 0 0; color: var(--soft); font-size: 14px; white-space: pre-wrap; } #padnote kbd { margin-right: 3px; } #padnote:empty { display: none; }
+  #work button kbd { margin-left: 5px; font-size: 11px; padding: 3px 5px; }
   #folio { display: inline-block; margin: 0 0 26px -12px; padding: 9px 12px; border-radius: 8px; color: var(--brass); font-weight: 600; text-decoration: none; } #folio:hover { background: rgba(255,255,255,.08); }
-  #mouse { display: none; margin: 0 0 20px; color: var(--warn); max-width: 34ch; } @media (hover: none) and (pointer: coarse) { #mouse { display: block; } }
+  #mouse { display: none; margin: 0 0 20px; color: var(--warn); max-width: 34ch; } @media (hover: none) and (pointer: coarse) { #mouse { display: block; } } body.pad #mouse { display: none; }
   #menu fieldset { border: 0; margin: 20px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); display: grid; gap: 14px; }
   #menu label, #menu .row { display: grid; grid-template-columns: 168px 1fr; align-items: center; gap: 12px; color: #dcdccf; }
   #menu input[type=range] { width: 100%; accent-color: var(--brass); }
@@ -238,7 +249,7 @@
   <section id="home">
     <h1>The Halfpenny Heron</h1>
     <p class="lead" id="lead">It's 6:42 and the machine is hot.</p>
-    <p id="mouse">This game needs a mouse and keyboard. Open it on a computer to play.</p>
+    <p id="mouse">This game needs a mouse and keyboard, or a game controller. Open it on a computer, or connect a controller and press a button.</p>
     <div id="week"></div>
     <button id="go" class="main" disabled>Setting up the bar</button>
     <div id="more"></div>
@@ -258,11 +269,13 @@
     <label>Kit in free practice <select id="sAll"><option value="0">What I own</option><option value="1">Every upgrade</option></select></label>
     <label>Look speed <input id="sSens" type="range" min="0.3" max="2.5" step="0.05"></label>
     <label>Vertical look <select id="sInv"><option value="0">Normal</option><option value="1">Inverted</option></select></label>
+    <label>Controller vibration <select id="sRumble"><option value="1">On</option><option value="0">Off</option></select></label>
     <label>Picture detail <select id="sRes"><option value="auto">Automatic</option><option value="2">High</option><option value="1.25">Medium</option><option value="0.8">Low</option></select></label>
     <div class="row"><span>Hands</span><div class="tones" id="sTone"></div></div>
   </fieldset>
   <button class="main" id="sBack" type="button">Done</button>
   </section>
+  <p id="padnote" role="status"></p>
 </div></main>
 
 <script>
@@ -1695,7 +1708,7 @@ class Guide {
 /* =====================================================================================
    3. SAVE
    ===================================================================================== */
-const save = { sens: 1, invert: 0, detail: 'auto', tone: 1, notes: 1, guides: 1, lesson: 0, tryAll: 0, loud: .8, fx: .85, room: .6, mute: 0, week: newWeek() };
+const save = { sens: 1, invert: 0, detail: 'auto', tone: 1, notes: 1, guides: 1, lesson: 0, tryAll: 0, loud: .8, fx: .85, room: .6, mute: 0, rumble: 1, week: newWeek() };
 try {
   const raw = JSON.parse(localStorage.getItem(CONFIG.saveKey) || '{}');
   for (const k of Object.keys(save)) if (typeof raw[k] === typeof save[k]) save[k] = k === 'week' ? readWeek(raw[k], CONFIG) : raw[k];
@@ -2623,7 +2636,9 @@ const coffee = new CoffeeSim(CONFIG, sim);
 const milk = new MilkSim(CONFIG, sim, coffee);
 const drinks = new DrinkSim(CONFIG, sim);
 const views = new Map();
-const input = { mode: 'free', x: 0, y: 0, press: null, drag: null, lean: false, down: false, resetT: -1, keys: new Set() };
+const input = { mode: 'free', x: 0, y: 0, press: null, drag: null, lean: false, down: false, resetT: -1, push: 1, keys: new Set() };
+const pad = { on: false, index: -1, brand: 'xbox', odd: false, was: [], beat: {}, held: () => false, stale: true, quiet: 0, buzz: 0, felt: false, moved: 0, playing: false, task: false, gamepad: null, source: null };
+const aimed = () => input.mode === 'locked' || pad.on && !input.lean; // looking with a crosshair, not pointing with a cursor
 const player = {
   station: 2, x: CONFIG.stations[2].x, yaw: 0, pitch: CONFIG.stations[2].pitch, walk: null, lean: 0, looked: 0,
   sway: V(), swayTo: V(), holdFrame: new THREE.Quaternion(), yawFrame: new THREE.Quaternion(),
@@ -3202,7 +3217,7 @@ const nearestStation = x => CONFIG.stations.reduce((best, s, i) => Math.abs(s.x 
 const lower = s => s.charAt(0).toLowerCase() + s.slice(1);
 
 function castRay() {
-  if (input.mode === 'locked') ndc.set(0, 0); else ndc.set(input.x / innerWidth * 2 - 1, 1 - input.y / innerHeight * 2);
+  if (aimed()) ndc.set(0, 0); else ndc.set(input.x / innerWidth * 2 - 1, 1 - input.y / innerHeight * 2);
   ray.setFromCamera(ndc, camera);
   const list = hitShapes.filter(m => sim.fitted(m.userData));
   for (const v of views.values()) { const t = v.item.loc.type; if (t === 'slot' || t === 'counter') list.push(v.hit); }
@@ -3570,7 +3585,7 @@ const TASKS = {
     pose(it, out, t) { const q = t.tapT < 0 ? 0 : t.tapT < .09 ? t.tapT / .09 * .5 : t.tapT < .15 ? lerp(.5, -1, (t.tapT - .09) / .06) : lerp(-1, 0, (t.tapT - .15) / .15); out.pos.set(t.base.x + t.ox * .026, t.base.y + q * .040, t.base.z + t.oy * .026); out.quat.setFromEuler(eul2.set(-t.oy * .10, t.turn, -t.ox * .10)); },
     panel(t) { const m = t.pitcher.milk; if (!m) return { hint: '', meters: [] }; const even = clamp((1 - m.layer) * lerp(.35, 1, m.gloss) * (1 - .6 * m.coarse), 0, 1);
       return { meters: [{ id: 'b', label: 'Bubbles', value: m.coarse, max: 1, lo: 0, hi: .16, text: m.coarse < .16 ? 'Fine' : m.coarse < .4 ? 'Some big ones' : 'Large' }, { id: 'g', label: 'Shine', value: even, max: 1, lo: .75, hi: 1, text: even > .75 ? 'Like wet paint' : even > .5 ? 'Satin' : 'Dull' }],
-        hint: m.foam < .04 ? 'There is no foam to fold in' : m.coarse > .16 ? 'Click to tap it on the counter and burst the bubbles' : even < .75 ? 'Move the mouse in circles to swirl it' : 'Ready. Press E, then click a cup to pour' }; },
+        hint: m.foam < .04 ? 'There is no foam to fold in' : m.coarse > .16 ? 'Click to tap it on the counter and burst the bubbles' : even < .75 || !m.smoothed ? 'Move the mouse in circles to swirl it' : 'Ready. Press E, then click a cup to pour' }; },
   },
 
   /* Position is the mouse, flow is the button, height is the wheel or W and S. */
@@ -3589,7 +3604,7 @@ const TASKS = {
       const c = CONFIG.milk.pour, m = t.pitcher.milk, f = t.cup.fill, L = cupLevel(t.cup.kind, volumeOf(f)), sy = t.base.y + L.y, R0 = Math.max(L.r, CONFIG.kinds[t.cup.kind].cup.rBase * .7); t.level = L; // an empty cup has no surface yet
       const up = input.keys.has('KeyW') || input.keys.has('ArrowUp'), dn = input.keys.has('KeyS') || input.keys.has('ArrowDown'); t.h = clamp(t.h + ((up ? 1 : 0) - (dn ? 1 : 0)) * dt * 1.7, 0, 1); t.hs = damp(t.hs, t.h, 13, dt);
       const p = cursorAt(sy, tmpP); let x = t.x, y = t.y; if (p) { x = (p.x - t.base.x) / R0; y = (p.z - t.base.z) / R0; const r = Math.hypot(x, y); if (r > .92) { x *= .92 / r; y *= .92 / r; } }
-      const nx = damp(t.x, x, 20, dt), ny = damp(t.y, y, 20, dt), left = m ? m.ml : 0; t.flow += ((input.down && left > .3 ? c.flow : 0) - t.flow) * (1 - Math.exp(-(input.down ? c.rise : c.fall) * 1.6 * dt)); if (left <= .3) t.flow = 0;
+      const nx = damp(t.x, x, 20, dt), ny = damp(t.y, y, 20, dt), left = m ? m.ml : 0; t.flow += ((input.down && left > .3 ? c.flow * (pad.on ? input.push : 1) : 0) - t.flow) * (1 - Math.exp(-(input.down ? c.rise : c.fall) * 1.6 * dt)); if (left <= .3) t.flow = 0;
       t.lip = t.base.y + t.top + lerp(c.low, c.high, t.hs); const gap = t.lip - sy, flow = t.flow > .5 ? t.flow : 0;
       if (flow) { const was = m.ml, spill = milk.pour(t.pitcher, t.cup, dt, nx, ny, t.x, t.y, gap, flow, R0); t.poured += was - m.ml; if (spill > 0) { if (!t.told) toast('The cup is overflowing'); t.told = true; if (rnd() < .5) { const a = rnd() * 6.283, R = CONFIG.kinds[t.cup.kind].cup.rTop; drops.add(t.base.x + Math.cos(a) * R, t.base.y + t.top, t.base.z + Math.sin(a) * R, Math.cos(a) * .08, .02, Math.sin(a) * .08, .0022, '#e9d3b3', CONFIG.counter.y); } } }
       t.x = nx; t.y = ny; t.gap = gap; t.white = milk.whiteness(gap, Math.max(flow, 12)); const bend = .10 * gap + .002, by = t.left > 0 ? CONFIG.milk.pour.yaw : Math.PI - CONFIG.milk.pour.yaw, bx = Math.cos(by) * bend, bz = -Math.sin(by) * bend;
@@ -3742,7 +3757,7 @@ function updateTask(dt) {
 }
 
 /* ---- the work panel: live meters for the current task or shot ---- */
-let workKey = '', cardTime = 0;
+let workKey = '', workHint = null, cardTime = 0;
 function workState() {
   if (task) return { title: task.def.title, done: !!task.def.manual, ...task.def.panel(task) };
   const T = CONFIG.coffee.target, live = Object.values(coffee.groups).filter(g => coffee.busy(g.slot)); if (!live.length || Math.abs(player.x - .15) > 1.4) return null;
@@ -3771,7 +3786,7 @@ function drawWork(dt) {
   }
   if (w) {
     [...el.querySelector('.meters').children].forEach((d, i) => { const m = w.meters[i], b = d.children[1]; if (b.textContent !== m.text) b.textContent = m.text; d.querySelector('s').style.left = clamp(m.value / m.max, 0, 1) * 100 + '%'; d.classList.toggle('hit', assist() && m.lo !== undefined && m.value >= m.lo && m.value <= m.hi); });
-    const p = el.querySelector('p'); if (p.textContent !== (w.hint || '')) p.textContent = w.hint || '';
+    const p = el.querySelector('p'), hint = w.hint || ''; if (hint !== workHint || p.dataset.pad !== String(pad.on)) { workHint = hint; p.dataset.pad = pad.on; rich(p, hint); }
     if (w.bubble) { const r = Math.hypot(w.bubble.x, w.bubble.y), k = r > 7 ? 7 / r : 1, dot = el.querySelector('.bubble i'); dot.style.transform = `translate(${-w.bubble.x * k * 4.6}px, ${-w.bubble.y * k * 4.6}px)`; el.querySelector('.bubble').classList.toggle('hit', r < 1.5); }
   }
   if (w && w.top) drawTop(el.querySelector('canvas').getContext('2d'), w.top);
@@ -3887,7 +3902,7 @@ sim.on(e => {
    ===================================================================================== */
 const $ = id => document.getElementById(id);
 let toastTimer = 0;
-function toast(text) { const t = $('toast'); t.textContent = text; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600); }
+function toast(text) { const t = $('toast'); rich(t, text); t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600); }
 
 function drawHands() {
   for (const [side, el] of [['left', $('handL')], ['right', $('handR')]]) {
@@ -3902,18 +3917,19 @@ function drawTip() {
   // While coffee is running, a label that only says 'not now' would sit right over the cup
   const a = document.body.classList.contains('playing') && !(action && !action.run && anyBusy()) ? action : null, key = a ? `${a.text}|${a.note || ''}|${a.why || ''}|${!!a.run}|${a.alt ? a.alt.text : ''}` : '';
   const tip = $('tip');
-  if (input.mode !== 'locked') { tip.style.left = clamp(input.x, 130, innerWidth - 130) + 'px'; tip.style.top = clamp(input.y, 20, innerHeight - 130) + 'px'; } else if (tip.style.left) tip.style.left = tip.style.top = '';
+  if (!aimed()) { tip.style.left = clamp(input.x, 130, innerWidth - 130) + 'px'; tip.style.top = clamp(input.y, 20, innerHeight - 130) + 'px'; } else if (tip.style.left) tip.style.left = tip.style.top = '';
+  const dot = $('dot'); if (pad.on && input.lean && !task) { dot.style.left = input.x + 'px'; dot.style.top = input.y + 'px'; } else if (dot.style.left) dot.style.left = dot.style.top = '';
   if (key === tipKey) return; tipKey = key;
   tip.classList.toggle('on', !!a); $('dot').classList.toggle('on', !!(a && a.run)); document.body.classList.toggle('can-act', !!(a && a.run));
   if (!a) return;
   tip.replaceChildren(Object.assign(document.createElement('b'), { textContent: a.text }));
-  if (a.why || a.note) tip.append(Object.assign(document.createElement('small'), { textContent: a.why || a.note, className: a.why ? 'why' : '' }));
-  if (a.alt) { const s = document.createElement('small'), k = document.createElement('kbd'); k.textContent = 'E'; s.className = 'alt'; s.append(k, ' ', a.alt.text); tip.append(s); }
+  if (a.why || a.note) { const n = document.createElement('small'); if (a.why) n.className = 'why'; rich(n, a.why || a.note); tip.append(n); }
+  if (a.alt) { const s = document.createElement('small'), k = document.createElement('kbd'); k.textContent = pad.on ? padLabel('work') : 'E'; s.className = 'alt'; s.append(k, ' ', a.alt.text); tip.append(s); }
 }
 
 /* ---- the panel on the left: the guided drink, the recipe, or what to do next ---- */
 // Text with keys in it, such as "Press [E]", with the keys drawn as keys.
-function rich(node, text) { node.replaceChildren(...text.split(/\[(\w+)\]/).map((s, i) => i % 2 ? Object.assign(document.createElement('kbd'), { textContent: s }) : s)); }
+function rich(node, text) { node.replaceChildren(...padText(text).split(/\[([^\]]+)\]/).map((s, i) => i % 2 ? Object.assign(document.createElement('kbd'), { textContent: s }) : s)); }
 let listKey = '', guideAt = null, guideWas = null;
 function listState() {
   const t = focusTicket(), c = career, P = c.plan; guideAt = null;
@@ -4062,7 +4078,7 @@ const DAYS = CONFIG.career.days, PAGES = ['home', 'day', 'pick', 'settings'];
 let page = 'home', back = 'home', lessonDone = false;
 function showPage(name) {
   if (name === 'settings') back = page === 'settings' ? back : page; page = name; ({ home: drawHome, day: drawDay, pick: drawPick, settings() {} })[name]();
-  for (const p of PAGES) $(p).hidden = p !== name; $('menu').scrollTop = 0; const b = $(name).querySelector('button.main:not(:disabled)'); if (b) b.focus({ preventScroll: true });
+  for (const p of PAGES) $(p).hidden = p !== name; $('menu').scrollTop = 0; const b = pad.on && name === 'settings' ? $('sMute') : $(name).querySelector('button.main:not(:disabled)'); if (b) b.focus({ preventScroll: true });
 }
 const openPage = name => { pause(); showPage(name); };
 const link = (text, note, run) => { const b = el('button', { type: 'button', className: 'link', onclick: run }, el('b', { textContent: text })); if (note) b.append(el('small', { textContent: note })); return b; };
@@ -4310,7 +4326,7 @@ function requestLock(again = true) {
   input.lockFailed = failed;
   try { const p = view.requestPointerLock(); if (p && p.catch) p.catch(failed); } catch { failed(); }
 }
-function noLock() { wantLock = false; setMode('free'); if (playing()) toast('Hold and drag to look around. Click to use things'); }
+function noLock() { wantLock = false; setMode('free'); if (playing() && !pad.on) toast('Hold and drag to look around. Click to use things'); }
 document.addEventListener('pointerlockerror', () => input.lockFailed && input.lockFailed());
 document.addEventListener('pointerlockchange', () => {
   if (document.pointerLockElement === view) { lockWorks = true; setMode('locked'); if (focused() || !playing()) document.exitPointerLock(); return; }
@@ -4321,7 +4337,7 @@ document.addEventListener('pointerlockchange', () => {
 // Close work uses a free cursor. Everything else captures the mouse when the browser allows it.
 function syncLock() {
   if (focused()) { wantLock = false; clearTimeout(retry); if (document.pointerLockElement) document.exitPointerLock(); }
-  else if (playing() && lockWorks !== false && document.pointerLockElement !== view) requestLock();
+  else if (playing() && lockWorks !== false && !pad.on && document.pointerLockElement !== view) requestLock();
 }
 function start() {
   document.body.classList.add('playing'); sound.start(); view.focus(); input.x = innerWidth / 2; input.y = innerHeight / 2;
@@ -4361,8 +4377,15 @@ function endDrag() {
 }
 function cancelDrag() { const d = input.drag; if (!d) return; input.drag = null; document.body.classList.remove('dragging'); sim.undoPick(d.id, d.from); }
 
+function turnHeld(way) {
+  const hand = input.drag ? input.drag.hand : sim.hands[sim.active] ? sim.active : sim.handWhere(() => true); if (!hand) return;
+  const it = sim.items.get(sim.hands[hand]); it.yaw = (it.yaw + way * CONFIG.hand.turnStep) % (Math.PI * 2);
+}
+function lookAgain() { action = findAction(); if (action && !action.alt && !input.drag) action.alt = handStep(); }
+function work() { if (action && action.alt) action.alt.run(); else if (handStep()) handStep().run(); else if (action && action.kind === 'use') action.run(); }
+
 view.addEventListener('mousedown', e => {
-  if (!playing()) return; view.focus();
+  if (mouseBack(e) || !playing()) return; view.focus();
   if (task) { if (e.button === 2) endTask(); else if (e.button === 0) { input.down = true; input.x = e.clientX; input.y = e.clientY; } return; }
   if (e.button === 2) { if (!input.drag) sim.swapHand(); return; }
   if (e.button !== 0) return;
@@ -4371,7 +4394,7 @@ view.addEventListener('mousedown', e => {
   input.press = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, action };
 });
 addEventListener('mousemove', e => {
-  if (!playing()) return;
+  if (mouseBack(e) || !playing()) return;
   if (input.mode === 'locked') { lookBy(e.movementX || 0, e.movementY || 0); return; }
   if (task) { if (!task.fresh) { task.dx += e.clientX - input.x; task.dy += e.clientY - input.y; } task.fresh = false; if (!(e.buttons & 1)) input.down = false; }
   input.x = e.clientX; input.y = e.clientY; if (task) return;
@@ -4382,7 +4405,7 @@ addEventListener('mousemove', e => {
   p.lx = e.clientX; p.ly = e.clientY;
 });
 addEventListener('mouseup', e => {
-  if (e.button !== 0) return; input.down = false; if (task) return; const p = input.press; input.press = null; if (!p || !playing()) return;
+  if (e.button !== 0 || pad.on) return; input.down = false; if (task) return; const p = input.press; input.press = null; if (!p || !playing()) return;
   input.x = e.clientX; input.y = e.clientY;
   if (input.drag) endDrag(); else if (!p.moved) { action = findAction(); act(); }
 });
@@ -4390,11 +4413,10 @@ view.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('wheel', e => {
   if (!playing()) return; e.preventDefault();
   if (task) { if (task.def.wheel) task.def.wheel(Math.sign(e.deltaY), task); return; }
-  const hand = input.drag ? input.drag.hand : sim.hands[sim.active] ? sim.active : sim.handWhere(() => true); if (!hand) return;
-  const it = sim.items.get(sim.hands[hand]); it.yaw = (it.yaw + Math.sign(e.deltaY) * CONFIG.hand.turnStep) % (Math.PI * 2);
+  turnHeld(Math.sign(e.deltaY));
 }, { passive: false });
 addEventListener('keydown', e => {
-  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; mouseBack(e);
   if (!playing()) { if (e.code === 'Escape' && page !== 'home') showPage(page === 'settings' ? back : 'home'); return; }
   if (e.code === 'KeyM') { save.mute = save.mute ? 0 : 1; $('sMute').value = String(save.mute); store(); sound.levels(); toast(save.mute ? 'Sound off' : 'Sound on'); e.preventDefault(); return; }
   const k = e.code; input.keys.add(k);
@@ -4410,7 +4432,7 @@ addEventListener('keydown', e => {
   else if (k === 'KeyD' || k === 'ArrowRight') goTo(player.station + 1);
   else if (/^Digit[1-5]$/.test(k)) goTo(+k[5] - 1);
   else if (k === 'KeyF') setLean(!input.lean);
-  else if (k === 'KeyE') { if (action && action.alt) action.alt.run(); else if (handStep()) handStep().run(); else if (action && action.kind === 'use') action.run(); }
+  else if (k === 'KeyE') work();
   else if (k === 'KeyX') sim.swapHand();
   else if (k === 'KeyQ') putBack();
   else if (k === 'KeyB') binHeld();
@@ -4435,6 +4457,165 @@ $('work').querySelector('button').onclick = () => { endTask(); view.focus(); };
 $('sRes').onchange = e => { save.detail = e.target.value; store(); quality.reset(); resize(); };
 CONFIG.tones.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', `Skin tone ${i + 1}`); b.onclick = () => { setTone(i); store(); drawTones(); }; $('sTone').append(b); });
 function drawTones() { [...$('sTone').children].forEach((b, i) => b.setAttribute('aria-pressed', i === save.tone)); }
+
+/* =====================================================================================
+   13b. GAME CONTROLLER: read once a frame. It drives the same actions and the same cursor as the mouse and keys.
+   ===================================================================================== */
+const PAD_NAMES = { // what each kind of controller prints on its buttons, in the browser's standard order
+  xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu'],
+  sony: ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options'],
+  nintendo: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', '−', '+'],
+};
+const PAD_ROLES = { act: 0, back: 1, work: 2, swap: 3, left: 4, right: 5, turn: 6, hold: 7, notes: 8, menu: 9 };
+const padLabel = role => role === 'bin' ? 'D-pad ↓' : role === 'ticket' ? 'D-pad ↑' : role === 'look' ? 'R stick' : role === 'lean' ? 'Click R stick' : PAD_NAMES[pad.brand][PAD_ROLES[role]];
+
+// Every hint is written for the mouse. With a controller in hand the same words are turned into its buttons.
+const PAD_WORDS = [
+  [/Move the mouse to look around\..*/, 'Look around with the right stick.'],
+  [/hold and drag right/i, 'Hold {hold} and push a stick right'], [/hold the button and pull down sharply/i, 'Hold {hold} and pull a stick down sharply'],
+  [/hold the button and push down/i, 'Hold {hold} and push a stick down'], [/hold the button/i, 'Hold {hold}'],
+  [/hold and rub up and down the wand/i, 'Hold {hold} and move a stick up and down'], [/hold and rub around the basket/i, 'Hold {hold} and move a stick in circles'],
+  [/press and hold on the ice/i, 'Push a stick left and hold {hold}'], [/carry it over the glass and let go/i, 'Push a stick right, over the glass, and let go'],
+  [/hold to (?=dose|pour|press|run)/i, 'Hold {hold} to '], [/move the mouse in circles/i, 'Move a stick in circles'], [/mouse up lifts/i, 'Stick up lifts'],
+  [/scroll up for/i, 'D-pad up for'], [/scroll the grinder/i, 'Set the grinder'], [/scroll to turn it/i, '{turn} turns it'],
+  [/with \[W\], and drop right down with \[S\]/, 'with the left stick up, and pull it right down'], [/with [WS] or the wheel/, 'with the left stick'],
+  [/right-click to/i, '{back} to'], [/press Done/, 'press {back}'],
+  [/\[(E|D|A|X|Q|B|Esc)\]/g, (m, k) => `{${{ E: 'work', D: 'right', A: 'left', X: 'swap', Q: 'back', B: 'bin', Esc: 'menu' }[k]}}`],
+  [/\b(press|with) E\b/gi, '$1 {work}'], [/\b(press|with) B\b/gi, '$1 {bin}'], [/\bB(?= bins)/, '{bin}'], [/\bQ(?= puts)/, '{back}'],
+  [/\bclick (?=to )/gi, 'Press {act} '], [/\bclick\b/gi, 'Press {act} on'],
+];
+const padSaid = new Map();
+function padText(text) {
+  if (!pad.on || !text) return text; let s = padSaid.get(text); if (s !== undefined) return s; s = text;
+  for (const [find, to] of PAD_WORDS) s = s.replace(find, typeof to === 'function' || to.includes('$1') ? to : m => /^[a-z]/.test(m) ? lower(to) : to);
+  s = s.replace(/\{(\w+)\}/g, (m, role) => `[${padLabel(role)}]`); if (padSaid.size > 300) padSaid.clear(); padSaid.set(text, s); return s;
+}
+
+const mouseKeys = [...$('keys').children];
+const PAD_KEYS = [[['left', 'right'], 'Move along the bar'], [['look'], 'Look around'], [['act'], 'Take, place or use'], [['work'], 'Work on it'], [['swap'], 'Swap active hand'], [['back'], 'Put it back'], [['bin'], 'Bin the drink'], [['ticket'], 'Next ticket'], [['lean'], 'Lean in'], [['notes'], 'Hide notes. Hold to clear the bar']];
+function padHints() { // redraws everything that names a button
+  padSaid.clear(); tipKey = '\n'; workKey = '\n'; rich($('work').querySelector('button'), pad.on ? 'Done {back}' : 'Done');
+  $('keys').replaceChildren(...(pad.on ? PAD_KEYS.flatMap(([roles, text]) => { const d = document.createElement('div'); rich(d, roles.map(r => `{${r}}`).join(' ')); return [d, Object.assign(document.createElement('span'), { textContent: text })]; }) : mouseKeys));
+  rich($('padnote'), pad.on ? `{act} Select   {back} Back${pad.odd ? '   This browser does not know this controller, so some buttons may be swapped' : ''}` : ''); drawList(true);
+}
+// Taking over from the mouse, and handing back to it
+function padUse(on) {
+  if (pad.on === on) return; pad.on = on; pad.moved = 0; document.body.classList.toggle('pad', on); input.down = false; input.press = null; cancelDrag();
+  if (on) { wantLock = false; clearTimeout(retry); input.keys.clear(); input.x = innerWidth / 2; input.y = innerHeight / 2; if (!playing()) padFocus(); }
+  else { pad.index = -1; if (task) task.fresh = true; }
+  padHints();
+}
+// The mouse takes over after a real movement or a click, not when the desk is knocked. Returns true if this event was used up.
+function mouseBack(e) {
+  if (!pad.on) return false;
+  if (e.type === 'mousemove') { pad.moved += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0); if (pad.moved < 40) return true; padUse(false); return false; }
+  padUse(false); if (!playing() || focused() || lockWorks === false || document.pointerLockElement === view) return false; syncLock(); return e.type === 'mousedown';
+}
+const wakeSound = () => { if (sound.ctx && sound.ctx.state === 'suspended' && !document.hidden) sound.start(); };
+addEventListener('pointerdown', wakeSound); addEventListener('keydown', wakeSound);
+
+function padStick(g, i) { const x = g.axes[i] || 0, y = g.axes[i + 1] || 0, r = Math.hypot(x, y), dead = .14; if (r < dead) return { x: 0, y: 0, r: 0 }; const n = Math.min(1, (r - dead) / (.95 - dead)); return { x: x / r * n, y: y / r * n, r: n }; }
+function padBuzz(strong, weak, ms) { const a = save.rumble && pad.gamepad && pad.gamepad.vibrationActuator; if (a && a.playEffect) try { const p = a.playEffect('dual-rumble', { duration: ms, strongMagnitude: clamp(strong, 0, 1), weakMagnitude: clamp(weak, 0, 1) }); if (p && p.catch) p.catch(() => {}); } catch { /* no motors */ } }
+function padRepeat(name, on, dt, first = .38, next = .14) { // true on the first frame, then at a steady beat while held
+  const T = pad.beat; if (!on) { T[name] = undefined; return false; } if (T[name] === undefined) { T[name] = first; return true; } T[name] -= dt; if (T[name] > 0) return false; T[name] += next; return true;
+}
+
+/* ---- the menus: move between the buttons by where they are on the page ---- */
+const padItems = () => [...$('menu').querySelectorAll('button, a[href], select, input')].filter(e => !e.disabled && e.offsetParent !== null);
+function padFocus() { const items = padItems(); if (items.includes(document.activeElement)) return document.activeElement; const e = page === 'settings' ? items.find(i => i.id === 'sMute') : items.find(i => i.classList.contains('main')) || items[0]; if (e) e.focus(); return null; }
+const changed = e => { e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
+function padMove(dx, dy) {
+  const from = padFocus(); if (!from) return;
+  if (dx && from.type === 'range') { const n = Math.max(1, Math.round((from.max - from.min) / from.step / 20)), was = from.value; if (dx > 0) from.stepUp(n); else from.stepDown(n); if (from.value !== was) changed(from); return; }
+  if (dx && from.tagName === 'SELECT') { const i = clamp(from.selectedIndex + dx, 0, from.options.length - 1); if (i !== from.selectedIndex) { from.selectedIndex = i; changed(from); } return; }
+  const a = from.getBoundingClientRect(), apart = (a0, a1, b0, b1) => Math.max(0, b0 - a1, a0 - b1); let best = null, low = Infinity;
+  for (const e of padItems()) {
+    if (e === from) continue; const b = e.getBoundingClientRect(), along = dx ? dx * ((b.left + b.right) - (a.left + a.right)) / 2 : dy * ((b.top + b.bottom) - (a.top + a.bottom)) / 2; if (along < 6) continue;
+    const gap = dx ? apart(a.top, a.bottom, b.top, b.bottom) : apart(a.left, a.right, b.left, b.right); if (dx && gap > 4) continue;
+    const cost = along + gap * .6 + (dx ? 0 : Math.abs(b.left - a.left) * .05); if (cost < low) { low = cost; best = e; }
+  }
+  if (best) { best.focus({ preventScroll: true }); best.scrollIntoView({ block: 'nearest' }); if (best.getBoundingClientRect().bottom > innerHeight - 40) $('menu').scrollTop += 60; } else if (dy) $('menu').scrollTop += dy * 160;
+}
+let padMark = null;
+function padShow() { // marks the selected option, and clears the mark when the mouse is back or play starts
+  const e = pad.on && !playing() && $('menu').contains(document.activeElement) ? document.activeElement : null; if (e === padMark) return;
+  if (padMark) padMark.classList.remove('picked'); padMark = e; if (e) e.classList.add('picked');
+}
+function padPress() { const e = padFocus(); if (!e) return; if (e.tagName === 'SELECT') { e.selectedIndex = (e.selectedIndex + 1) % e.options.length; changed(e); } else if (e.type !== 'range') e.click(); }
+function padBack() { if (page !== 'home') showPage(page === 'settings' ? back : 'home'); else if (career.running) start(); }
+
+/* ---- close work: where the sticks put the cursor in each task ---- */
+const padV = V();
+function padPoint(x, y, z) { padV.set(x, y, z).project(camera); input.x = (padV.x + 1) / 2 * innerWidth; input.y = (1 - padV.y) / 2 * innerHeight; }
+const PAD_TASK = {
+  knock(t, s) { const y = s.y * CONFIG.coffee.knock.pixels * 1.3; t.dy += y - (t.padY || 0); t.padY = y; },
+  wipe(t, s) { padPoint(t.base.x + s.x * BASKET, t.base.y + RIM, t.base.z + s.y * BASKET); },
+  grind(t, s, dt) { input.x = innerWidth * (.5 + s.x * .36); input.y = midY() + innerHeight * s.y * .36; for (const [name, i, d] of [['up', 12, -1], ['down', 13, 1]]) if (padRepeat(name, pad.held(i), dt, .35, .09)) t.def.wheel(d, t); },
+  level(t, s) { const p = sim.slots.get('stand'); padPoint(p.x + s.x * BASKET, p.y + RIM - .006, p.z + s.y * BASKET); },
+  tamp(t, s) { const reach = CONFIG.coffee.tamp.steerPixels * 1.35; if (t.sx !== null) { t.sx = innerWidth / 2; t.sy = innerHeight / 2; } input.x = innerWidth / 2 + s.x * reach; input.y = innerHeight / 2 + s.y * reach; if (t.sx === null && input.down) { input.x = innerWidth / 2; input.y = innerHeight / 2; } },
+  lock(t, s, dt) { t.dx += s.x * 620 * dt; },
+  steam(t, s, dt) { // the pitcher stays where it is put, so letting go of the stick holds the depth
+    const c = CONFIG.milk.steam, k = c.pixels * 810 / innerHeight, side = c.side / (k * 1.3), ease = v => v * Math.abs(v);
+    input.y = clamp(input.y + ease(s.y) * .034 / k * dt, midY() - .075 / k, midY() + .024 / k); input.x = clamp(input.x + ease(s.x) * side * 2.4 * dt, innerWidth / 2 - side, innerWidth / 2 + side);
+  },
+  wandWipe(t, s) { input.y = (.30 + .42 * (.5 + s.y * .55)) * innerHeight - viewShift; },
+  swirl(t, s) { const k = 130 * innerHeight / 810; input.x = innerWidth / 2 + s.x * k; input.y = midY() + s.y * k; },
+  pour(t, s, dt, L, R) { // right stick places the stream, left stick is the height, and the trigger is the flow
+    t.h = clamp(t.h + ((pad.held(12) ? 1 : 0) - (pad.held(13) ? 1 : 0) - L.y) * dt * 1.7, 0, 1); if (!t.level) return;
+    const r = Math.max(t.level.r, CONFIG.kinds[t.cup.kind].cup.rBase * .7) * .92; padPoint(t.base.x + R.x * r, t.base.y + t.level.y, t.base.z + R.y * r);
+  },
+  choc(t, s, dt) { t.dy += s.y * CONFIG.drink.choc.pixels * innerHeight / 810 * dt / .4; },
+  ice(t, s) { padPoint(lerp(ICE.x, ICE.cup.x, .5 + s.x * .5), CONFIG.counter.y + .13, lerp(ICE.z, ICE.cup.z, .5) + s.y * .05); },
+};
+function padFeel(dt) { // what the hands would feel
+  const t = task; pad.buzz -= dt; if (!t) { pad.felt = false; return; }
+  const bump = t.name === 'knock' ? t.shake > .9 : t.name === 'swirl' ? t.tapT >= 0 && t.hit : t.ending > 0; if (bump && !pad.felt) { padBuzz(t.name === 'knock' ? 1 : .5, .5, t.name === 'knock' ? 110 : 70); pad.buzz = .15; } pad.felt = bump;
+  const hum = t.name === 'grind' && coffee.grinder.held ? [.10, .35] : t.name === 'tamp' && t.kg > 0 ? [t.kg / 32 * .4, .05] : t.name === 'steam' && milk.wand.on ? [0, t.d < CONFIG.milk.steam.stretch[1] ? .30 : .14] : null;
+  if (hum && pad.buzz <= 0) { padBuzz(hum[0], hum[1], 140); pad.buzz = .11; }
+}
+
+function padRead(dt) {
+  let list = []; try { list = pad.source ? pad.source() : navigator.getGamepads ? [...navigator.getGamepads()] : []; } catch { /* blocked by the page that holds this one */ }
+  list = list.filter(g => g && g.connected && g.buttons.length >= 10 && g.axes.length >= 2);
+  const down = b => !!b && (b.pressed || b.value > .35);
+  if (pad.on && !list.some(g => g.index === pad.index)) { // unplugged, or out of battery: stop the clock
+    padUse(false); if (playing()) pause(); $('padnote').textContent = 'The controller disconnected. Reconnect it and press a button, or carry on with the mouse.'; return;
+  }
+  if (document.hidden) { pad.was = []; pad.stale = true; return; }
+  for (const g of list) if ((g.index !== pad.index || !pad.on) && (g.buttons.some(down) || g.axes.slice(0, 4).some(a => Math.abs(a) > .5))) { // the first press only wakes it
+    const brand = /054c|playstation|dualsense|dualshock/i.test(g.id) ? 'sony' : /057e|nintendo|joy-con|pro controller/i.test(g.id) ? 'nintendo' : 'xbox'; pad.index = g.index; pad.brand = brand; pad.odd = g.mapping !== 'standard'; pad.beat = {}; pad.stale = true; if (pad.on) padHints(); else padUse(true); break;
+  }
+  const g = pad.on && list.find(g => g.index === pad.index); if (!g) return; pad.gamepad = g;
+  const now = g.buttons.map(down); if (pad.stale) { pad.was = now; pad.stale = false; } const was = pad.was; pad.was = now;
+  const hit = i => !!now[i] && !was[i], L = padStick(g, 0), R = padStick(g, 2), s = R.r >= L.r ? R : L; pad.held = i => !!now[i];
+  const flick = Math.abs(L.x) > .6 && Math.abs(L.x) > Math.abs(L.y) ? Math.sign(L.x) : 0, tilt = Math.abs(L.y) > .6 && Math.abs(L.y) >= Math.abs(L.x) ? Math.sign(L.y) : 0;
+  pad.quiet = Math.max(0, pad.quiet - dt); if (pad.playing !== playing()) { if (pad.playing) { pad.quiet = .5; padFocus(); } pad.playing = playing(); } if (pad.task && !task) pad.quiet = .4; pad.task = !!task;
+
+  if (!playing()) {
+    if (Math.abs(R.y) > .05) $('menu').scrollTop += R.y * 900 * dt; if (pad.quiet) return;
+    if (padRepeat('mu', now[12] || tilt < 0, dt)) padMove(0, -1); if (padRepeat('md', now[13] || tilt > 0, dt)) padMove(0, 1); if (padRepeat('ml', now[14] || flick < 0, dt)) padMove(-1, 0); if (padRepeat('mr', now[15] || flick > 0, dt)) padMove(1, 0);
+    if (hit(0)) padPress(); else if (hit(1)) padBack(); else if (hit(9)) { if (page === 'home') { if (!$('go').disabled) $('go').click(); } else padBack(); }
+    if (playing()) { pad.playing = true; setTimeout(() => { if (pad.on && playing() && !save.mute && sound.ctx && sound.ctx.state === 'suspended') toast('Click once, or press a key, to turn the sound on'); }, 1200); } return;
+  }
+  if (hit(9)) { if (task) endTask(); setLean(false); pause(); return; }
+  if (hit(8)) input.resetT = 0; else if (was[8] && !now[8]) { if (input.resetT >= 0 && input.resetT < .3) { save.notes = save.notes ? 0 : 1; store(); drawList(true); } input.resetT = -1; }
+  const step = hit(4) || hit(14) && !task ? -1 : hit(5) || hit(15) && !task ? 1 : 0, press = hit(0) || hit(7);
+
+  if (task) {
+    if (hit(1)) { endTask(); return; } if (hit(2)) { nextTask(); return; } if (step) { endTask(); goTo(player.station + step); return; }
+    if (press) input.down = true; else if (!now[0] && !now[7]) input.down = false; input.push = now[0] ? 1 : clamp(((g.buttons[7] ? g.buttons[7].value : 0) - .3) / .5, .25, 1);
+    if (PAD_TASK[task.name]) PAD_TASK[task.name](task, s, dt, L, R); padFeel(dt); return;
+  }
+  padFeel(dt);
+  if (input.lean) { const v = 760 * innerHeight / 810 * dt * s.r * (action && action.run ? .55 : 1); input.x = clamp(input.x + s.x * v, 0, innerWidth); input.y = clamp(input.y + s.y * v, 0, innerHeight); }
+  else if (R.r) { const v = 2.5 / CONFIG.look.sensitivity * dt * R.r ** .8 * (action && action.run ? .55 : 1); lookBy(R.x * v, R.y * v * .8); } // slower over something you can use, so it is easier to stay on it
+  const go = step || (!input.lean && padRepeat('walk', !!flick, dt, .55, .45) ? flick : 0); if (go) goTo(player.station + go);
+  if (press) { if (!player.walk) lookAgain(); act(); }
+  else if (hit(2)) { if (!pad.quiet) work(); } else if (hit(1)) { if (input.lean) setLean(false); else if (!pad.quiet) putBack(); }
+  else if (hit(3)) sim.swapHand(); else if (hit(13)) binHeld(); else if (hit(12)) nextTicket(); else if (hit(11)) setLean(!input.lean);
+  if (padRepeat('turn', now[6], dt, .3, .07)) turnHeld(1);
+}
+$('sRumble').value = String(save.rumble); $('sRumble').onchange = e => { save.rumble = +e.target.value; store(); padBuzz(.6, .6, 160); };
 
 /* =====================================================================================
    14. FRAME
@@ -4517,7 +4698,7 @@ function updateStocks() {
 }
 
 function step(dt) {
-  clock += dt; dust.t.value = clock;
+  clock += dt; dust.t.value = clock; padRead(dt); padShow();
   if (playing()) { sim.tick(dt); updateTask(dt); coffee.tick(dt); milk.tick(dt); drinks.tick(dt); shop.tick(dt); career.tick(dt); }
   if (input.resetT >= 0) { input.resetT += dt; if (input.resetT > CONFIG.resetHold) { input.resetT = -1; cancelDrag(); endTask(); sim.clearBar(); } }
   $('reset').classList.toggle('on', input.resetT > .12); $('reset').lastElementChild.style.transform = `scaleX(${clamp(input.resetT / CONFIG.resetHold, 0, 1)})`;
@@ -4527,7 +4708,7 @@ function step(dt) {
   for (const v of views.values()) if (v.item.kind === 'scale') v.update(dt); for (const v of views.values()) if (v.item.kind !== 'scale') v.update(dt);
   hands.left.update(dt); hands.right.update(dt);
   scene.updateMatrixWorld();
-  action = playing() && !player.walk && !task ? findAction() : null; if (action && !action.alt && !input.drag) action.alt = handStep();
+  if (playing() && !player.walk && !task) lookAgain(); else action = null;
   updateStocks(); updateMarks(); for (const r of readouts) r(dt); updateCoffeeView(dt); coins.update(dt); drawTip(); drawWork(dt); drawHands(); drawShop(dt); drawHere(); sound.update(dt);
 }
 function draw() {
@@ -4562,7 +4743,7 @@ view.addEventListener('webglcontextlost', e => { e.preventDefault(); pause(); wi
 setTimeout(() => { sound.murmur ||= sound.babble(); }, 400); // ready before the first click
 window.cafeReady = true; clearTimeout(window.bootTimer); $('oops').classList.remove('on');
 $('go').disabled = false; showPage('home');
-if (location.hash === '#debug') window.cafe = { CONFIG, THREE, sim, coffee, milk, drinks, shop, career, guide, sound, Sound, steamVoice, play, showPage, openPage, listState, readouts, moving, fittings, crowd, judgeDrink, makeOrder, views, TASKS, cupViews, hands, beginTask, endTask, get task() { return task; }, player, input, save, scene, camera, renderer, quality, step, draw, goTo, start, pause, setLean, act, findAction, get action() { return action; } };
+if (location.hash === '#debug') window.cafe = { CONFIG, THREE, sim, coffee, milk, drinks, shop, career, guide, sound, Sound, steamVoice, play, showPage, openPage, pad, padText, padItems, listState, readouts, moving, fittings, crowd, judgeDrink, makeOrder, views, TASKS, cupViews, hands, beginTask, endTask, get task() { return task; }, player, input, save, scene, camera, renderer, quality, step, draw, goTo, start, pause, setLean, act, findAction, get action() { return action; } };
 renderer.setAnimationLoop(frame);
 </script>
 </body>

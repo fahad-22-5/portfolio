@@ -184,7 +184,7 @@ export const playables = [
   {
     id: 'cafe',
     kind: 'Barista sim',
-    input: 'Mouse + keyboard',
+    input: 'Mouse + keys or controller',
     title: 'Run the coffee bar.',
     text: 'A first-person 3D cafe where every drink is made by hand. Pull the shot, steam the milk and pour it while customers wait. The score comes from what you did, never from luck.',
     features: ['Grind and tamp · espresso', 'Steam and pour · latte art', 'Serve the queue · five shifts'],
