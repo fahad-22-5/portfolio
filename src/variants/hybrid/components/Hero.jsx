@@ -16,9 +16,10 @@ function parcelsSinceMidnight() {
 
 const LOCALE_GROUPING = localeGrouping();
 
-// The hero is one wide shipping label. After the intro it feeds sideways out of
-// a printer, headline first, gets scanned and stamped "In transit", and then the
-// stub with the address and the buttons tears off along its dashed line.
+// The hero is one shipping label. After the intro it feeds out of a printer
+// (sideways on wide screens, downwards on upright ones), gets scanned and stamped
+// "In transit", and then the stub with the address and the buttons tears off
+// along its dashed line.
 export default function Hero() {
   const [count, setCount] = useState(parcelsSinceMidnight);
 
@@ -63,7 +64,7 @@ export default function Hero() {
                   I build the software that sorts <span className="accent-text">100,000 parcels</span> a day.
                 </h1>
                 <p className="biglabel__pitch">
-                  I write the code, then go on-site and take it live with the people who'll run it.
+                  I write the code, then go <span className="nowrap">on-site</span> and take it live with the people who'll run it.
                 </p>
                 <p className="biglabel__lede">
                   Backend engineer for warehouse systems, from PLC handshakes to RabbitMQ queues and APIs.

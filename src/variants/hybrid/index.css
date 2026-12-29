@@ -794,6 +794,7 @@ html[data-intro='playing'] .hero-floor { animation-play-state: paused; }
 .biglabel__main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px 26px 26px; border-top: 1.5px solid var(--line-strong); }
 .biglabel .hero__title { font-size: clamp(36px, min(4.5vw, 8.3vh), 66px); }
 .biglabel__pitch { margin-top: 16px; max-width: 46ch; font-size: clamp(19px, 1.65vw, 24px); font-weight: 650; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
+.biglabel__pitch .nowrap { white-space: nowrap; }
 .biglabel__lede { margin-top: 10px; max-width: 52ch; font-size: 15.5px; line-height: 1.5; color: var(--ink-2); }
 .biglabel__addr { padding: 12px 22px; }
 .biglabel__value { font-size: 17px; font-weight: 650; line-height: 1.3; }
@@ -890,10 +891,42 @@ html[data-intro='playing'] .tally__cell { animation-play-state: paused; }
   .biglabel .hero__cta { order: -1; border-top: 0; padding: 18px 22px 20px; }
   .biglabel__addr:first-child { border-top: 1.5px solid var(--line-strong); }
   .biglabel__stamp { left: auto; right: 10px; top: -10px; padding: 3px 9px; font-size: 13px; }
-  .printer { width: 34px; right: -14px; padding: 14px 0 14px 8px; box-shadow: none; }
-  .printer__brand { display: none; }
   .hero .tally { margin-top: 72px; }
   .scroll-cue { visibility: hidden; } /* would cover the buttons; the cut-off label already says scroll */
+}
+
+/* Upright screens: the printer sits on top and feeds the label downwards.
+   Same timing as the sideways print, so nothing else has to change. */
+@media (max-width: 760px), (orientation: portrait) {
+  .printer {
+    top: -30px; bottom: auto; left: -8px; right: -8px; width: auto; height: 52px;
+    flex-direction: row; gap: 12px; padding: 0 20px 10px;
+    background: linear-gradient(180deg, var(--surface-2), var(--surface)); border-radius: 12px 12px 6px 6px;
+    animation-name: printer-cycle-top;
+  }
+  .printer__brand,
+  .printer__status { writing-mode: horizontal-tb; }
+  .printer__status { margin: 0 0 0 auto; }
+  .printer__status-done { left: auto; right: 0; bottom: auto; top: 0; }
+  .printer__slot { left: 16px; right: 16px; top: auto; bottom: 4px; width: auto; height: 5px; }
+  .printer__head { left: 16px; top: auto; bottom: 2px; width: 46px; height: 9px; animation-name: head-on, head-run-across; }
+  .printer__cut { left: 16px; right: 16px; top: auto; bottom: 5px; width: auto; height: 2px; transform-origin: left center; animation-name: cut-swipe-across; }
+  .biglabel { animation-name: label-print-down; }
+}
+@keyframes printer-cycle-top {
+  0% { opacity: 0; transform: translateY(-16px); }
+  8%, 86% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-20px); }
+}
+@keyframes head-run-across { from { left: 16px; } to { left: calc(100% - 62px); } }
+@keyframes cut-swipe-across { 0% { opacity: 1; transform: scaleX(0); } 70% { opacity: 1; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1); } }
+@keyframes label-print-down {
+  0% { transform: translateY(-100%); clip-path: inset(100% -32px -32px -32px); animation-timing-function: linear; }
+  69% { transform: none; clip-path: inset(0 -32px -32px -32px); animation-timing-function: var(--ease); }
+  74% { transform: translateY(7px); clip-path: inset(-32px); animation-timing-function: var(--ease); }
+  80% { transform: none; clip-path: inset(-32px); animation-timing-function: var(--ease); }
+  91% { transform: translateY(3px) rotate(-2.4deg); clip-path: inset(-32px); }
+  100% { transform: rotate(-1.2deg); clip-path: inset(-32px); }
 }
 
 /* ==========================================================================
